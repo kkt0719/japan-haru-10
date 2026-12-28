@@ -189,6 +189,35 @@
       <div class="w-full h-2.5 bg-[#F1EDE6] rounded-full overflow-hidden">
         <div id="progress-bar" class="h-full bg-[#C84B31] rounded-full transition-all duration-500" style="width: 0%;"></div>
       </div>
+
+      <!-- Game Level / XP & Today Quiz Accuracy HUD -->
+      <div class="mt-3.5 pt-3 border-t border-[#F1EDE6] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <div class="sm:col-span-7 flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+            Lv.<span id="hud-level">1</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+              <span id="hud-rank-title" class="text-[#92400E] truncate">입문자</span>
+              <span class="text-[#6B7085] shrink-0"><span id="hud-xp-cur" class="text-[#252836]">0</span> / <span id="hud-xp-next">100</span> XP</span>
+            </div>
+            <div class="w-full h-2 bg-[#FEF3C7] rounded-full overflow-hidden">
+              <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-[#F59E0B] to-[#EA580C] rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm:col-span-5 flex items-center justify-between sm:justify-end gap-2 bg-[#FAF8F5] border border-[#E8E4DC] rounded-xl px-3 py-2">
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold text-[#6B7085] leading-tight">오늘 퀴즈 정답률</p>
+            <p class="text-sm font-bold text-[#252836] leading-tight mt-0.5">
+              <span id="hud-acc-pct">--%</span>
+              <span id="hud-acc-frac" class="text-[11px] font-medium text-[#8E93A6] ml-1">(0/0)</span>
+            </p>
+          </div>
+          <span id="hud-acc-delta" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0"></span>
+        </div>
+      </div>
     </section>
 
     <!-- Navigation Tabs -->
@@ -361,8 +390,16 @@
     <!-- TAB 2: Quiz -->
     <section id="tab-quiz" class="tab-panel hidden flex flex-col gap-4 animate-in">
       <div class="bg-white rounded-2xl border border-[#E8E4DC] p-5 sm:p-6 shadow-sm">
-        <!-- Quiz Header Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F1EDE6]">
+        <!-- Quiz Sub-Type Switcher -->
+        <div class="grid grid-cols-4 gap-1 bg-[#F3EFE9] p-1 rounded-xl mb-4">
+          <button type="button" data-quiz-type="mcq" class="quiz-type-btn py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-[#252836] shadow-sm transition-all whitespace-nowrap">객관식</button>
+          <button type="button" data-quiz-type="listen" class="quiz-type-btn py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all whitespace-nowrap">듣기</button>
+          <button type="button" data-quiz-type="match" class="quiz-type-btn py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all whitespace-nowrap">짝짓기</button>
+          <button type="button" data-quiz-type="build" class="quiz-type-btn py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all whitespace-nowrap">문장 조립</button>
+        </div>
+
+        <!-- Quiz Header Controls (MCQ only) -->
+        <div id="quiz-mcq-header" class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F1EDE6]">
           <div class="flex items-center gap-1.5 bg-[#F3EFE9] p-1 rounded-xl">
             <button type="button" data-quiz-mode="jp-ko" class="quiz-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#252836] shadow-sm transition-all">
               일본어 → 뜻
@@ -422,6 +459,170 @@
             </button>
             <button id="quiz-retry-wrong" type="button" class="hidden px-4 py-2.5 rounded-xl bg-[#FEF5E7] border border-[#F3DFBC] text-[#9C6514] text-xs sm:text-sm font-semibold hover:bg-[#FDECD0] transition-colors">
               틀린 단어만 풀기
+            </button>
+          </div>
+        </div>
+
+        <!-- LISTENING QUIZ VIEW -->
+        <div id="quiz-listen-view" class="hidden pt-1">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-[#252836]">잘 듣고 무슨 뜻인지 맞춰보세요</h3>
+            <span class="text-xs font-semibold text-[#6B7085] shrink-0">
+              <span id="listen-index">1</span> / <span id="listen-total">10</span>
+              <span class="mx-1 text-[#D6D1C7]">|</span>
+              정답 <span id="listen-score" class="text-[#2E7D5B]">0</span>
+            </span>
+          </div>
+
+          <div class="w-full h-2.5 bg-[#EFECE5] rounded-full overflow-hidden mb-5">
+            <div id="listen-progress-bar" class="h-full bg-[#1CB0F6] rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <div id="listen-play-area">
+            <div class="flex flex-col items-center gap-3 py-4 mb-4 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl">
+              <div class="flex items-center justify-center gap-3">
+                <button id="listen-play-btn" type="button" class="w-20 h-20 rounded-3xl bg-[#1CB0F6] hover:bg-[#179ADB] text-white shadow-md flex items-center justify-center transition-transform active:scale-95" aria-label="발음 듣기">
+                  <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                  </svg>
+                </button>
+                <button id="listen-slow-btn" type="button" class="px-3.5 py-2.5 rounded-2xl border-2 border-[#BCE5FA] bg-white hover:bg-[#EAF7FE] text-[#0E7EB5] text-xs font-bold flex items-center gap-1.5 transition-colors" aria-label="느리게 듣기">
+                  <span class="text-base">🐢</span> 느리게
+                </button>
+              </div>
+              <button id="listen-hint-btn" type="button" class="text-xs font-semibold text-[#8E93A6] hover:text-[#252836] transition-colors">
+                읽기 힌트 보기
+              </button>
+              <p id="listen-hint-text" class="hidden jp-font text-lg font-bold text-[#C84B31]"></p>
+            </div>
+
+            <div id="listen-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <div id="listen-feedback" class="hidden mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p id="listen-feedback-title" class="font-bold"></p>
+                <p id="listen-feedback-detail" class="jp-font text-base mt-0.5"></p>
+              </div>
+              <button id="listen-next-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#252836] text-white text-xs font-semibold hover:bg-[#3A3E52] transition-colors shrink-0">
+                다음 문제
+              </button>
+            </div>
+          </div>
+
+          <div id="listen-result-box" class="hidden py-6 text-center animate-in">
+            <div class="text-4xl mb-2" id="listen-res-emoji">🎧</div>
+            <h4 class="text-lg font-bold text-[#252836]">듣기 퀴즈 완료!</h4>
+            <p class="text-sm text-[#6B7085] mt-1">
+              <span id="listen-res-total" class="font-bold text-[#252836]">10</span>개 중
+              <span id="listen-res-score" class="font-bold text-[#2E7D5B]">0</span>개 맞혔어요
+              (<span id="listen-res-pct" class="font-bold">0</span>%)
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 mt-5">
+              <button id="listen-retry-all" type="button" class="px-4 py-2.5 rounded-xl bg-[#1CB0F6] text-white text-xs sm:text-sm font-semibold hover:bg-[#179ADB] transition-colors">
+                다시 듣기 퀴즈
+              </button>
+              <button id="listen-retry-wrong" type="button" class="hidden px-4 py-2.5 rounded-xl bg-[#FEF5E7] border border-[#F3DFBC] text-[#9C6514] text-xs sm:text-sm font-semibold hover:bg-[#FDECD0] transition-colors">
+                틀린 단어만 풀기
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DUOLINGO STYLE: Match Pairs View -->
+        <div id="quiz-match-view" class="hidden pt-1">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-[#252836]">의미가 일치하도록 짝을 지으세요</h3>
+              <p class="text-xs text-[#6B7085] mt-0.5">라운드 <span id="match-round">1</span> / <span id="match-rounds-total">2</span> · 맞힌 짝 <span id="match-done">0</span> / <span id="match-pair-total">5</span></p>
+            </div>
+            <button id="match-restart-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[#E8E4DC] bg-[#FAF8F5] hover:bg-[#F3EFE9] text-xs font-semibold text-[#4B5066] transition-colors shrink-0">
+              새 게임
+            </button>
+          </div>
+
+          <div class="w-full h-2.5 bg-[#EFECE5] rounded-full overflow-hidden mb-5">
+            <div id="match-progress-bar" class="h-full bg-[#58CC02] rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div id="match-left-col" class="flex flex-col gap-2.5"></div>
+            <div id="match-right-col" class="flex flex-col gap-2.5"></div>
+          </div>
+
+          <div id="match-complete-box" class="hidden mt-5 bg-[#E6F4EE] border border-[#BBE0CE] rounded-2xl p-5 text-center animate-in">
+            <div class="text-3xl mb-1">🎉</div>
+            <h4 class="text-base font-bold text-[#1F5C42]">모든 짝을 맞혔어요!</h4>
+            <p class="text-xs text-[#2E7D5B] mt-1">실수 <span id="match-mistakes">0</span>번으로 완료했습니다.</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+              <button id="match-next-round-btn" type="button" class="px-4 py-2 rounded-xl bg-[#2E7D5B] text-white text-xs sm:text-sm font-semibold hover:bg-[#246348] transition-colors">
+                다음 라운드
+              </button>
+              <button id="match-go-build-btn" type="button" class="px-4 py-2 rounded-xl bg-white border border-[#BBE0CE] text-[#1F5C42] text-xs sm:text-sm font-semibold hover:bg-[#F4FBF8] transition-colors">
+                문장 조립 풀기 →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DUOLINGO STYLE: Sentence Builder View -->
+        <div id="quiz-build-view" class="hidden pt-1">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base sm:text-lg font-bold text-[#252836]">다음 문장을 번역하세요</h3>
+            <span class="text-xs font-semibold text-[#6B7085] shrink-0"><span id="build-index">1</span> / <span id="build-total">5</span></span>
+          </div>
+
+          <div class="w-full h-2.5 bg-[#EFECE5] rounded-full overflow-hidden mb-5">
+            <div id="build-progress-bar" class="h-full bg-[#58CC02] rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <!-- Prompt Speech Bubble -->
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-[#FBECE8] border border-[#F5D2CC] flex items-center justify-center text-2xl shrink-0">
+              🦊
+            </div>
+            <div class="relative flex-1 bg-white border-2 border-[#E8E4DC] rounded-2xl px-4 py-3 shadow-xs">
+              <p id="build-prompt-ko" class="text-base sm:text-lg font-bold text-[#252836] leading-snug"></p>
+              <p id="build-prompt-hint" class="text-[11px] text-[#8E93A6] mt-0.5"></p>
+            </div>
+          </div>
+
+          <!-- Lined Answer Area -->
+          <div id="build-answer-zone" class="min-h-[92px] border-t-2 border-b-2 border-[#EFECE5] py-3 mb-5 flex flex-wrap items-center gap-2 content-start bg-[#FFFDF9] px-2 rounded-xl">
+            <span id="build-placeholder" class="text-xs text-[#A0A4B8]">아래 단어 조각을 눌러 문장을 완성하세요</span>
+          </div>
+
+          <!-- Word Bank Chips -->
+          <div id="build-bank" class="flex flex-wrap items-center justify-center gap-2 mb-5 min-h-[64px]"></div>
+
+          <!-- Feedback -->
+          <div id="build-feedback" class="hidden mb-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p id="build-feedback-title" class="font-bold"></p>
+              <p id="build-feedback-answer" class="jp-font text-sm mt-0.5"></p>
+            </div>
+            <button id="build-speak-btn" type="button" class="p-2 rounded-full bg-white/80 text-[#252836] hover:bg-white transition-colors shrink-0" aria-label="정답 듣기">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+            </button>
+          </div>
+
+          <!-- Bottom Action Button -->
+          <div class="flex items-center gap-2">
+            <button id="build-clear-btn" type="button" class="px-4 py-3.5 rounded-2xl border border-[#E8E4DC] bg-[#FAF8F5] hover:bg-[#F3EFE9] text-xs sm:text-sm font-semibold text-[#6B7085] transition-colors shrink-0">
+              초기화
+            </button>
+            <button id="build-check-btn" type="button" class="flex-1 py-3.5 rounded-2xl bg-[#58CC02] hover:bg-[#4EB502] disabled:bg-[#E5E2DC] disabled:text-[#A0A4B8] text-white text-sm font-bold shadow-sm transition-colors" disabled>
+              확인
+            </button>
+          </div>
+
+          <!-- Build Complete View -->
+          <div id="build-complete-box" class="hidden mt-5 bg-[#E6F4EE] border border-[#BBE0CE] rounded-2xl p-5 text-center animate-in">
+            <div class="text-3xl mb-1">🏆</div>
+            <h4 class="text-base font-bold text-[#1F5C42]">오늘의 문장 조립 완료!</h4>
+            <p class="text-xs text-[#2E7D5B] mt-1">총 <span id="build-score-final">0</span> / <span id="build-total-final">5</span>문제를 한 번에 맞혔어요.</p>
+            <button id="build-new-set-btn" type="button" class="mt-4 px-5 py-2.5 rounded-xl bg-[#2E7D5B] text-white text-xs sm:text-sm font-semibold hover:bg-[#246348] transition-colors">
+              새 5문제 도전하기
             </button>
           </div>
         </div>
@@ -554,6 +755,15 @@
           <p class="text-[11px] text-[#6B7085] font-medium">전체 단어</p>
           <p class="text-xl sm:text-2xl font-bold text-[#252836] mt-0.5"><span id="stat-total">0</span></p>
         </div>
+      </div>
+
+      <!-- 7-day Accuracy & XP mini chart -->
+      <div class="bg-white rounded-2xl border border-[#E8E4DC] p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <p class="text-xs font-bold text-[#252836]">최근 7일 퀴즈 정답률</p>
+          <p class="text-[11px] text-[#6B7085]">누적 <span id="stat-total-xp" class="font-bold text-[#D97706]">0</span> XP</p>
+        </div>
+        <div id="acc-7day-chart" class="grid grid-cols-7 gap-1.5 items-end h-20 pt-2"></div>
       </div>
 
       <!-- Filter & Search -->
@@ -1723,7 +1933,8 @@
         todayKey: getTodayKey(),
         todayWordIds: [],
         history: {}, // { 'YYYY-MM-DD': { doneIds: [], completed: boolean } }
-        streak: 0
+        streak: 0,
+        xp: 0
       };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1854,8 +2065,8 @@
       saveState();
 
       if (!wasCompleted && state.history[today].completed) {
+        awardXP(50, '오늘의 목표 완주!');
         triggerConfetti();
-        showToast('오늘의 목표를 모두 달성했어요! 🎉');
       }
     }
 
@@ -1906,7 +2117,7 @@
       }, 2200);
     }
 
-    function speakJapanese(text) {
+    function speakJapanese(text, rate = 0.88) {
       if (!text) return;
       if (!('speechSynthesis' in window)) {
         showToast('이 브라우저에서는 음성 읽기를 지원하지 않아요.');
@@ -1916,11 +2127,62 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'ja-JP';
-        utter.rate = 0.88;
+        utter.rate = rate;
         window.speechSynthesis.speak(utter);
       } catch (e) {
         showToast('음성을 재생할 수 없어요.');
       }
+    }
+
+    function getLevelInfo(xp) {
+      const safeXp = Math.max(0, Number(xp) || 0);
+      const level = Math.floor(safeXp / 100) + 1;
+      const cur = safeXp % 100;
+      const titles = ['입문자', '초보 여행자', '단어 탐험가', '회화 도전자', '편의점 고수', '도쿄 자유여행', '오사카 미식가', '일본어 러너', '현지 소통왕', '일본어 마스터'];
+      const title = titles[Math.min(level - 1, titles.length - 1)];
+      return { level, cur, next: 100, pct: cur, title };
+    }
+
+    function ensureTodayHistoryObj() {
+      const today = getTodayKey();
+      if (!state.history[today]) {
+        state.history[today] = { doneIds: [], completed: false, quizCorrect: 0, quizTotal: 0, xpEarned: 0 };
+      }
+      const rec = state.history[today];
+      if (typeof rec.quizCorrect !== 'number') rec.quizCorrect = 0;
+      if (typeof rec.quizTotal !== 'number') rec.quizTotal = 0;
+      if (typeof rec.xpEarned !== 'number') rec.xpEarned = 0;
+      return rec;
+    }
+
+    function awardXP(amount, reason = '') {
+      const prevLevel = getLevelInfo(state.xp).level;
+      state.xp = (Number(state.xp) || 0) + amount;
+      const rec = ensureTodayHistoryObj();
+      rec.xpEarned += amount;
+      const newLevel = getLevelInfo(state.xp).level;
+      saveState();
+      if (newLevel > prevLevel) {
+        triggerConfetti();
+        showToast(`LEVEL UP! Lv.${newLevel} (${getLevelInfo(state.xp).title}) 달성! 🎉`);
+      } else if (reason) {
+        showToast(`${reason} +${amount} XP`);
+      }
+      renderHeaderAndProgress();
+    }
+
+    function recordQuizAttempt(isCorrect) {
+      const rec = ensureTodayHistoryObj();
+      rec.quizTotal += 1;
+      if (isCorrect) rec.quizCorrect += 1;
+      saveState();
+      renderHeaderAndProgress();
+    }
+
+    function getDateKeyOffset(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function renderHeaderAndProgress() {
@@ -1979,6 +2241,50 @@
         }
         cell.appendChild(dot);
         strip.appendChild(cell);
+      }
+
+      // Level / XP HUD
+      const lvlInfo = getLevelInfo(state.xp);
+      document.getElementById('hud-level').textContent = String(lvlInfo.level);
+      document.getElementById('hud-rank-title').textContent = lvlInfo.title;
+      document.getElementById('hud-xp-cur').textContent = String(lvlInfo.cur);
+      document.getElementById('hud-xp-next').textContent = String(lvlInfo.next);
+      document.getElementById('hud-xp-bar').style.width = `${lvlInfo.pct}%`;
+
+      // Today Quiz Accuracy HUD + delta vs yesterday
+      const todayRec = state.history[getTodayKey()] || {};
+      const qTotal = todayRec.quizTotal || 0;
+      const qCorrect = todayRec.quizCorrect || 0;
+      const pctEl = document.getElementById('hud-acc-pct');
+      const fracEl = document.getElementById('hud-acc-frac');
+      const deltaEl = document.getElementById('hud-acc-delta');
+
+      if (qTotal > 0) {
+        const accPct = Math.round((qCorrect / qTotal) * 100);
+        pctEl.textContent = `${accPct}%`;
+        fracEl.textContent = `(${qCorrect}/${qTotal})`;
+        const yRec = state.history[getDateKeyOffset(1)] || {};
+        if (yRec.quizTotal > 0) {
+          const yPct = Math.round((yRec.quizCorrect / yRec.quizTotal) * 100);
+          const diff = accPct - yPct;
+          deltaEl.classList.remove('hidden');
+          if (diff > 0) {
+            deltaEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-[#E6F4EE] text-[#2E7D5B]';
+            deltaEl.textContent = `▲ +${diff}%`;
+          } else if (diff < 0) {
+            deltaEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-[#FBECE8] text-[#C84B31]';
+            deltaEl.textContent = `▼ ${diff}%`;
+          } else {
+            deltaEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 bg-[#F3EFE9] text-[#6B7085]';
+            deltaEl.textContent = '어제와 동일';
+          }
+        } else {
+          deltaEl.classList.add('hidden');
+        }
+      } else {
+        pctEl.textContent = '--%';
+        fracEl.textContent = '(0/0)';
+        deltaEl.classList.add('hidden');
       }
     }
 
@@ -2223,14 +2529,15 @@
         fbText.textContent = `정답이에요! ${current.word} (${current.reading}) = ${current.meaning}`;
         state.wordStatus[current.id] = 'mastered';
         updateTodayHistory(current.id, true);
-        renderHeaderAndProgress();
+        recordQuizAttempt(true);
+        awardXP(10);
       } else {
         quizWrongWords.push(current);
         fb.className = 'mt-4 p-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-[#FBECE8] text-[#9E3520] border border-[#F5D2CC]';
         fbText.textContent = `아쉬워요. 정답은 "${current.word} (${current.reading}) - ${current.meaning}" 입니다.`;
         state.wordStatus[current.id] = 'review';
         updateTodayHistory(current.id, false);
-        renderHeaderAndProgress();
+        recordQuizAttempt(false);
       }
 
       nextBtn.textContent = quizIndex + 1 < quizPool.length ? '다음 문제' : '결과 보기';
@@ -2295,6 +2602,45 @@
       document.getElementById('stat-mastered').textContent = String(masteredCount);
       document.getElementById('stat-review').textContent = String(reviewCount);
       document.getElementById('stat-total').textContent = String(all.length);
+      document.getElementById('stat-total-xp').textContent = String(state.xp || 0);
+
+      const chart = document.getElementById('acc-7day-chart');
+      if (chart) {
+        chart.innerHTML = '';
+        const dLabels = ['일', '월', '화', '수', '목', '금', '토'];
+        for (let i = 6; i >= 0; i--) {
+          const dt = new Date();
+          dt.setDate(dt.getDate() - i);
+          const key = getDateKeyOffset(i);
+          const rec = state.history[key] || {};
+          const hasQ = rec.quizTotal > 0;
+          const acc = hasQ ? Math.round((rec.quizCorrect / rec.quizTotal) * 100) : 0;
+
+          const col = document.createElement('div');
+          col.className = 'flex flex-col items-center gap-1 h-full justify-end';
+          const lbl = document.createElement('span');
+          lbl.className = 'text-[9px] font-semibold text-[#6B7085]';
+          lbl.textContent = hasQ ? `${acc}%` : '-';
+
+          const barBg = document.createElement('div');
+          barBg.className = 'w-full max-w-[26px] h-11 bg-[#F3EFE9] rounded-lg flex items-end overflow-hidden';
+          const barFill = document.createElement('div');
+          barFill.className = hasQ
+            ? (acc >= 80 ? 'w-full bg-[#2E7D5B] rounded-t-md' : (acc >= 50 ? 'w-full bg-[#F59E0B] rounded-t-md' : 'w-full bg-[#C84B31] rounded-t-md'))
+            : 'w-full bg-transparent';
+          barFill.style.height = hasQ ? `${Math.max(12, acc)}%` : '0%';
+          barBg.appendChild(barFill);
+
+          const dayTxt = document.createElement('span');
+          dayTxt.className = i === 0 ? 'text-[10px] font-bold text-[#C84B31]' : 'text-[10px] text-[#8E93A6]';
+          dayTxt.textContent = dLabels[dt.getDay()];
+
+          col.appendChild(lbl);
+          col.appendChild(barBg);
+          col.appendChild(dayTxt);
+          chart.appendChild(col);
+        }
+      }
 
       const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
       let list = [];
@@ -2446,8 +2792,11 @@
         panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
       });
 
-      if (tab === 'quiz' && quizPool.length === 0) {
-        startQuiz();
+      if (tab === 'quiz') {
+        if (activeQuizType === 'mcq' && quizPool.length === 0) startQuiz();
+        if (activeQuizType === 'listen' && listenPool.length === 0) initListenQuiz();
+        if (activeQuizType === 'match' && matchRounds.length === 0) initMatchGame();
+        if (activeQuizType === 'build' && buildSet.length === 0) initBuildGame();
       } else if (tab === 'kana') {
         renderKanaGrid();
       } else if (tab === 'list') {
@@ -2551,8 +2900,10 @@
         const words = getTodayWords();
         const w = words[currentCardIndex];
         if (!w) return;
+        const wasMastered = state.wordStatus[w.id] === 'mastered';
         state.wordStatus[w.id] = 'mastered';
         updateTodayHistory(w.id, true);
+        if (!wasMastered) awardXP(10, '단어 마스터!');
         if (currentCardIndex < words.length - 1) currentCardIndex++;
         isFlipped = false;
         renderAll();
@@ -2674,6 +3025,7 @@
         state.wordStatus = {};
         state.history = {};
         state.streak = 0;
+        state.xp = 0;
         pickTodayWords(true);
         quizPool = [];
         saveState();
@@ -3193,14 +3545,533 @@
         if (item) {
           const ch = kanaScript === 'hira' ? item[0] : item[1];
           if (!state.practicedKana) state.practicedKana = {};
+          const wasPracticed = state.practicedKana[ch];
           state.practicedKana[ch] = true;
           saveState();
-          showToast(`"${ch}" 쓰기 연습 완료!`);
+          if (!wasPracticed) awardXP(5, `"${ch}" 쓰기 완료!`);
+          else showToast(`"${ch}" 쓰기 연습 완료!`);
         }
         kwIndex = (kwIndex + 1) % list.length;
         kwStrokes = [];
         renderKanaWriteItem();
       });
+    }
+
+
+    // === Duolingo-style Quizzes: Match Pairs & Sentence Builder ===
+    const SENTENCE_PUZZLES = [
+      { ko: "차와 스시", hint: "식당·기초", tokens: ["おちゃ", "と", "すし"], distractors: ["ごはん", "みず"] },
+      { ko: "물 좀 주세요.", hint: "식당·기초", tokens: ["おみず", "を", "ください"], distractors: ["おちゃ", "です"] },
+      { ko: "이거 얼마예요?", hint: "쇼핑·기초", tokens: ["これは", "いくら", "ですか"], distractors: ["どこ", "だれ"] },
+      { ko: "역은 어디에 있나요?", hint: "교통·기초", tokens: ["えき", "は", "どこ", "ですか"], distractors: ["ホテル", "いくら"] },
+      { ko: "화장실은 어디예요?", hint: "길찾기·기초", tokens: ["トイレ", "は", "どこ", "ですか"], distractors: ["みぎ", "です"] },
+      { ko: "계산 부탁드립니다.", hint: "식당·기초", tokens: ["おかいけい", "を", "おねがいします"], distractors: ["ちゅうもん", "から"] },
+      { ko: "체크인 부탁드립니다.", hint: "호텔·기초", tokens: ["チェックイン", "を", "おねがいします"], distractors: ["よやく", "は"] },
+      { ko: "이거 하나 주세요.", hint: "식당·쇼핑", tokens: ["これを", "ひとつ", "ください"], distractors: ["ふたつ", "ですか"] },
+      { ko: "봉투는 괜찮아요.", hint: "쇼핑·기초", tokens: ["ふくろ", "は", "いりません"], distractors: ["ください", "あります"] },
+      { ko: "면세 되나요?", hint: "쇼핑·기초", tokens: ["めんぜい", "は", "できますか"], distractors: ["いりません", "でした"] },
+      { ko: "카드로 결제할 수 있나요?", hint: "쇼핑·기초", tokens: ["カード", "で", "はらえますか"], distractors: ["げんきん", "を"] },
+      { ko: "포장으로 부탁드립니다.", hint: "식당·실전", tokens: ["もちかえり", "で", "おねがいします"], distractors: ["てんない", "は"] },
+      { ko: "한국어 메뉴판 있나요?", hint: "식당·실전", tokens: ["かんこくごの", "メニューは", "ありますか"], distractors: ["えいごの", "ありません"] },
+      { ko: "조식은 몇 시부터인가요?", hint: "호텔·실전", tokens: ["ちょうしょくは", "なんじ", "から", "ですか"], distractors: ["まで", "いくら"] },
+      { ko: "추천 메뉴는 무엇인가요?", hint: "식당·실전", tokens: ["おすすめの", "メニューは", "なんですか"], distractors: ["どこですか", "を"] },
+      { ko: "다나카 씨는 밝은 사람입니다.", hint: "회화·기초", tokens: ["たなか", "さん", "は", "あかるい", "ひと", "です"], distractors: ["やさしい", "ですか"] },
+      { ko: "오늘 날씨가 좋네요.", hint: "회화·기초", tokens: ["きょうは", "いい", "てんき", "ですね"], distractors: ["あめ", "です"] },
+      { ko: "내일 또 만나요.", hint: "회화·기초", tokens: ["また", "あした", "あいましょう"], distractors: ["きのう", "ください"] },
+      { ko: "사진 찍어도 될까요?", hint: "여행·실전", tokens: ["しゃしんを", "とっても", "いいですか"], distractors: ["みても", "は"] },
+      { ko: "잠시만 기다려 주세요.", hint: "회화·기초", tokens: ["すこし", "まって", "ください"], distractors: ["いって", "みます"] },
+      { ko: "영수증 주세요.", hint: "쇼핑·기초", tokens: ["りょうしゅうしょ", "を", "ください"], distractors: ["カード", "で"] },
+      { ko: "이거 정말 맛있어요!", hint: "식당·기초", tokens: ["これ", "すごく", "おいしい", "です"], distractors: ["からい", "たかい"] },
+      { ko: "천천히 말씀해 주세요.", hint: "회화·실전", tokens: ["ゆっくり", "はなして", "ください"], distractors: ["はやく", "みて"] },
+      { ko: "와이파이 비밀번호는 뭐예요?", hint: "호텔·실전", tokens: ["ワイファイの", "パスワードは", "なんですか"], distractors: ["いくらですか", "に"] },
+      { ko: "짐을 맡겨도 될까요?", hint: "호텔·실전", tokens: ["にもつを", "あずけても", "いいですか"], distractors: ["かえっても", "を"] },
+    ];
+
+    let activeQuizType = 'mcq'; // 'mcq' | 'match' | 'build'
+
+    // Match state
+    let matchRounds = [];
+    let matchRoundIdx = 0;
+    let matchSelectedLeft = null;
+    let matchSelectedRight = null;
+    let matchMatchedIds = new Set();
+    let matchMistakes = 0;
+    let matchLock = false;
+
+    // Sentence build state
+    let buildSet = [];
+    let buildIdx = 0;
+    let buildChosen = []; // array of { chipId, text }
+    let buildBankItems = []; // array of { chipId, text, used }
+    let buildChecked = false;
+    let buildFirstTryCorrect = 0;
+    let buildHadWrongAttempt = false;
+
+    function setQuizType(type) {
+      activeQuizType = type;
+      document.querySelectorAll('.quiz-type-btn').forEach(btn => {
+        const active = btn.dataset.quizType === type;
+        btn.className = active
+          ? 'quiz-type-btn py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-[#252836] shadow-sm transition-all whitespace-nowrap'
+          : 'quiz-type-btn py-2 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all whitespace-nowrap';
+      });
+
+      document.getElementById('quiz-mcq-header').classList.toggle('hidden', type !== 'mcq');
+      document.getElementById('quiz-play-view').classList.toggle('hidden', type !== 'mcq');
+      document.getElementById('quiz-result-view').classList.add('hidden');
+      document.getElementById('quiz-listen-view').classList.toggle('hidden', type !== 'listen');
+      document.getElementById('quiz-match-view').classList.toggle('hidden', type !== 'match');
+      document.getElementById('quiz-build-view').classList.toggle('hidden', type !== 'build');
+
+      if (type === 'mcq') {
+        startQuiz();
+      } else if (type === 'listen') {
+        initListenQuiz();
+      } else if (type === 'match') {
+        initMatchGame();
+      } else if (type === 'build') {
+        initBuildGame();
+      }
+    }
+
+    function initMatchGame() {
+      const today = getTodayWords();
+      const pool = [...today];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      matchRounds = [];
+      for (let i = 0; i < pool.length; i += 5) {
+        const chunk = pool.slice(i, i + 5);
+        if (chunk.length >= 2) matchRounds.push(chunk);
+      }
+      if (matchRounds.length === 0) matchRounds = [pool];
+      matchRoundIdx = 0;
+      matchMistakes = 0;
+      renderMatchRound();
+    }
+
+    function renderMatchRound() {
+      const pairs = matchRounds[matchRoundIdx] || [];
+      matchSelectedLeft = null;
+      matchSelectedRight = null;
+      matchMatchedIds = new Set();
+      matchLock = false;
+
+      document.getElementById('match-round').textContent = String(matchRoundIdx + 1);
+      document.getElementById('match-rounds-total').textContent = String(matchRounds.length);
+      document.getElementById('match-done').textContent = '0';
+      document.getElementById('match-pair-total').textContent = String(pairs.length);
+      document.getElementById('match-progress-bar').style.width = '0%';
+      document.getElementById('match-complete-box').classList.add('hidden');
+
+      const leftCol = document.getElementById('match-left-col');
+      const rightCol = document.getElementById('match-right-col');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      const leftOrder = [...pairs].sort(() => Math.random() - 0.5);
+      const rightOrder = [...pairs].sort(() => Math.random() - 0.5);
+
+      leftOrder.forEach(w => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.id = w.id;
+        b.className = 'match-left-btn min-h-[62px] px-3 py-2.5 rounded-2xl border-2 border-[#E8E4DC] bg-white shadow-sm hover:border-[#C84B31] font-bold text-sm sm:text-base text-[#252836] leading-snug transition-all flex items-center justify-center text-center whitespace-normal';
+        b.textContent = w.meaning;
+        b.addEventListener('click', () => handleMatchSelect('left', w.id, b));
+        leftCol.appendChild(b);
+      });
+
+      rightOrder.forEach(w => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.id = w.id;
+        b.className = 'match-right-btn min-h-[62px] px-3 py-2.5 rounded-2xl border-2 border-[#E8E4DC] bg-white shadow-sm hover:border-[#C84B31] jp-font font-bold text-lg sm:text-xl text-[#252836] leading-snug transition-all flex flex-col items-center justify-center text-center whitespace-normal';
+        const showR = w.reading && w.reading !== w.word;
+        b.innerHTML = `<span>${escapeHtml(w.word)}</span>${showR ? `<span class="text-[11px] font-medium text-[#8E93A6]">${escapeHtml(w.reading)}</span>` : ''}`;
+        b.addEventListener('click', () => {
+          speakJapanese(w.word);
+          handleMatchSelect('right', w.id, b);
+        });
+        rightCol.appendChild(b);
+      });
+    }
+
+    function styleMatchBtn(btn, mode) {
+      if (!btn) return;
+      const isRight = btn.classList.contains('match-right-btn');
+      const base = isRight
+        ? 'match-right-btn min-h-[62px] px-3 py-2.5 rounded-2xl border-2 jp-font font-bold text-lg sm:text-xl leading-snug transition-all flex flex-col items-center justify-center text-center whitespace-normal '
+        : 'match-left-btn min-h-[62px] px-3 py-2.5 rounded-2xl border-2 font-bold text-sm sm:text-base leading-snug transition-all flex items-center justify-center text-center whitespace-normal ';
+      if (mode === 'idle') btn.className = base + 'border-[#E8E4DC] bg-white shadow-sm hover:border-[#C84B31] text-[#252836]';
+      if (mode === 'selected') btn.className = base + 'border-[#1CB0F6] bg-[#EAF7FE] text-[#0E7EB5] shadow-sm';
+      if (mode === 'correct') btn.className = base + 'border-[#58CC02] bg-[#E6F8DB] text-[#2E7D12] opacity-60 cursor-default';
+      if (mode === 'wrong') btn.className = base + 'border-[#C84B31] bg-[#FBECE8] text-[#9E3520] animate-shake';
+    }
+
+    function handleMatchSelect(side, id, btn) {
+      if (matchLock || matchMatchedIds.has(id)) return;
+      if (side === 'left') {
+        if (matchSelectedLeft) styleMatchBtn(matchSelectedLeft.btn, 'idle');
+        matchSelectedLeft = { id, btn };
+        styleMatchBtn(btn, 'selected');
+      } else {
+        if (matchSelectedRight) styleMatchBtn(matchSelectedRight.btn, 'idle');
+        matchSelectedRight = { id, btn };
+        styleMatchBtn(btn, 'selected');
+      }
+
+      if (matchSelectedLeft && matchSelectedRight) {
+        const l = matchSelectedLeft;
+        const r = matchSelectedRight;
+        matchSelectedLeft = null;
+        matchSelectedRight = null;
+
+        if (l.id === r.id) {
+          matchMatchedIds.add(l.id);
+          styleMatchBtn(l.btn, 'correct');
+          styleMatchBtn(r.btn, 'correct');
+          l.btn.disabled = true;
+          r.btn.disabled = true;
+
+          const total = (matchRounds[matchRoundIdx] || []).length;
+          const done = matchMatchedIds.size;
+          document.getElementById('match-done').textContent = String(done);
+          document.getElementById('match-progress-bar').style.width = `${Math.round((done / total) * 100)}%`;
+
+          recordQuizAttempt(true);
+          awardXP(5);
+          if (done >= total) {
+            document.getElementById('match-mistakes').textContent = String(matchMistakes);
+            const nextBtn = document.getElementById('match-next-round-btn');
+            nextBtn.textContent = matchRoundIdx + 1 < matchRounds.length ? '다음 라운드' : '다시 하기';
+            document.getElementById('match-complete-box').classList.remove('hidden');
+            triggerConfetti();
+          }
+        } else {
+          matchMistakes++;
+          recordQuizAttempt(false);
+          matchLock = true;
+          styleMatchBtn(l.btn, 'wrong');
+          styleMatchBtn(r.btn, 'wrong');
+          setTimeout(() => {
+            styleMatchBtn(l.btn, 'idle');
+            styleMatchBtn(r.btn, 'idle');
+            matchLock = false;
+          }, 420);
+        }
+      }
+    }
+
+    // Sentence Builder logic
+    function initBuildGame() {
+      const shuffled = [...SENTENCE_PUZZLES].sort(() => Math.random() - 0.5);
+      buildSet = shuffled.slice(0, 5);
+      buildIdx = 0;
+      buildFirstTryCorrect = 0;
+      document.getElementById('build-complete-box').classList.add('hidden');
+      document.getElementById('build-check-btn').classList.remove('hidden');
+      document.getElementById('build-clear-btn').classList.remove('hidden');
+      renderBuildQuestion();
+    }
+
+    function renderBuildQuestion() {
+      const q = buildSet[buildIdx];
+      if (!q) return;
+      buildChosen = [];
+      buildChecked = false;
+      buildHadWrongAttempt = false;
+
+      const allTokens = [...q.tokens, ...q.distractors].sort(() => Math.random() - 0.5);
+      buildBankItems = allTokens.map((text, idx) => ({ chipId: idx, text, used: false }));
+
+      document.getElementById('build-index').textContent = String(buildIdx + 1);
+      document.getElementById('build-total').textContent = String(buildSet.length);
+      document.getElementById('build-progress-bar').style.width = `${Math.round((buildIdx / buildSet.length) * 100)}%`;
+      document.getElementById('build-prompt-ko').textContent = q.ko;
+      document.getElementById('build-prompt-hint').textContent = q.hint;
+      document.getElementById('build-feedback').classList.add('hidden');
+
+      const checkBtn = document.getElementById('build-check-btn');
+      checkBtn.textContent = '확인';
+      checkBtn.className = 'flex-1 py-3.5 rounded-2xl bg-[#58CC02] hover:bg-[#4EB502] disabled:bg-[#E5E2DC] disabled:text-[#A0A4B8] text-white text-sm font-bold shadow-sm transition-colors';
+      checkBtn.disabled = true;
+
+      renderBuildChips();
+    }
+
+    function renderBuildChips() {
+      const ansZone = document.getElementById('build-answer-zone');
+      const bank = document.getElementById('build-bank');
+      ansZone.innerHTML = '';
+      bank.innerHTML = '';
+
+      if (buildChosen.length === 0) {
+        ansZone.innerHTML = '<span class="text-xs text-[#A0A4B8]">아래 단어 조각을 눌러 문장을 완성하세요</span>';
+      } else {
+        buildChosen.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'jp-font px-3.5 py-2 rounded-2xl border-2 border-[#E8E4DC] bg-white shadow-sm text-base sm:text-lg font-bold text-[#252836] hover:border-[#C84B31] transition-all';
+          btn.textContent = item.text;
+          btn.addEventListener('click', () => {
+            if (buildChecked) return;
+            buildChosen = buildChosen.filter(x => x.chipId !== item.chipId);
+            const bankObj = buildBankItems.find(x => x.chipId === item.chipId);
+            if (bankObj) bankObj.used = false;
+            renderBuildChips();
+          });
+          ansZone.appendChild(btn);
+        });
+      }
+
+      buildBankItems.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item.text;
+        if (item.used) {
+          btn.disabled = true;
+          btn.className = 'jp-font px-3.5 py-2 rounded-2xl border-2 border-[#EFECE5] bg-[#F3EFE9] text-base sm:text-lg font-bold text-transparent select-none';
+        } else {
+          btn.className = 'jp-font px-3.5 py-2 rounded-2xl border-2 border-[#E8E4DC] bg-white shadow-sm text-base sm:text-lg font-bold text-[#252836] hover:border-[#1CB0F6] transition-all';
+          btn.addEventListener('click', () => {
+            if (buildChecked) return;
+            item.used = true;
+            buildChosen.push({ chipId: item.chipId, text: item.text });
+            speakJapanese(item.text);
+            renderBuildChips();
+          });
+        }
+        bank.appendChild(btn);
+      });
+
+      if (!buildChecked) {
+        document.getElementById('build-check-btn').disabled = buildChosen.length === 0;
+      }
+    }
+
+    function initDuoQuizEvents() {
+      document.querySelectorAll('.quiz-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => setQuizType(btn.dataset.quizType));
+      });
+
+      document.getElementById('match-restart-btn').addEventListener('click', initMatchGame);
+      document.getElementById('match-next-round-btn').addEventListener('click', () => {
+        if (matchRoundIdx + 1 < matchRounds.length) {
+          matchRoundIdx++;
+          renderMatchRound();
+        } else {
+          initMatchGame();
+        }
+      });
+      document.getElementById('match-go-build-btn').addEventListener('click', () => setQuizType('build'));
+
+      document.getElementById('build-clear-btn').addEventListener('click', () => {
+        if (buildChecked) return;
+        buildChosen = [];
+        buildBankItems.forEach(x => { x.used = false; });
+        renderBuildChips();
+      });
+
+      document.getElementById('build-speak-btn').addEventListener('click', () => {
+        const q = buildSet[buildIdx];
+        if (q) speakJapanese(q.tokens.join(''));
+      });
+
+      document.getElementById('build-check-btn').addEventListener('click', () => {
+        const q = buildSet[buildIdx];
+        if (!q) return;
+        const fb = document.getElementById('build-feedback');
+        const fbTitle = document.getElementById('build-feedback-title');
+        const fbAns = document.getElementById('build-feedback-answer');
+        const checkBtn = document.getElementById('build-check-btn');
+
+        if (!buildChecked) {
+          const userStr = buildChosen.map(x => x.text).join('');
+          const targetStr = q.tokens.join('');
+          const correct = userStr === targetStr;
+          fb.classList.remove('hidden');
+
+          if (correct) {
+            buildChecked = true;
+            if (!buildHadWrongAttempt) buildFirstTryCorrect++;
+            recordQuizAttempt(true);
+            awardXP(20);
+            fb.className = 'mb-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-[#E6F8DB] text-[#2E7D12] border border-[#BBE5A0]';
+            fbTitle.textContent = '정답이에요! 👏';
+            fbAns.textContent = targetStr;
+            speakJapanese(targetStr);
+            checkBtn.textContent = buildIdx + 1 < buildSet.length ? '다음 문제' : '결과 보기';
+          } else {
+            buildHadWrongAttempt = true;
+            recordQuizAttempt(false);
+            fb.className = 'mb-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-[#FBECE8] text-[#9E3520] border border-[#F5D2CC] animate-shake';
+            fbTitle.textContent = '다시 순서를 맞춰보세요!';
+            fbAns.textContent = `힌트: 첫 조각은 "${q.tokens[0]}"`;
+          }
+        } else {
+          if (buildIdx + 1 < buildSet.length) {
+            buildIdx++;
+            renderBuildQuestion();
+          } else {
+            document.getElementById('build-progress-bar').style.width = '100%';
+            document.getElementById('build-score-final').textContent = String(buildFirstTryCorrect);
+            document.getElementById('build-total-final').textContent = String(buildSet.length);
+            document.getElementById('build-complete-box').classList.remove('hidden');
+            checkBtn.classList.add('hidden');
+            document.getElementById('build-clear-btn').classList.add('hidden');
+            triggerConfetti();
+          }
+        }
+      });
+
+      document.getElementById('build-new-set-btn').addEventListener('click', initBuildGame);
+    }
+
+
+    // === Listening Quiz Logic ===
+    let listenPool = [];
+    let listenIdx = 0;
+    let listenScore = 0;
+    let listenAnswered = false;
+    let listenWrong = [];
+
+    function initListenQuiz(poolOverride = null) {
+      const src = poolOverride || getTodayWords();
+      listenPool = [...src];
+      for (let i = listenPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [listenPool[i], listenPool[j]] = [listenPool[j], listenPool[i]];
+      }
+      listenIdx = 0;
+      listenScore = 0;
+      listenAnswered = false;
+      listenWrong = [];
+      document.getElementById('listen-play-area').classList.remove('hidden');
+      document.getElementById('listen-result-box').classList.add('hidden');
+      renderListenQuestion();
+    }
+
+    function renderListenQuestion() {
+      const total = listenPool.length;
+      if (total === 0) return;
+      const cur = listenPool[listenIdx];
+      listenAnswered = false;
+
+      document.getElementById('listen-index').textContent = String(listenIdx + 1);
+      document.getElementById('listen-total').textContent = String(total);
+      document.getElementById('listen-score').textContent = String(listenScore);
+      document.getElementById('listen-progress-bar').style.width = `${Math.round((listenIdx / total) * 100)}%`;
+      document.getElementById('listen-feedback').classList.add('hidden');
+      document.getElementById('listen-hint-text').classList.add('hidden');
+      document.getElementById('listen-hint-text').textContent = cur.reading || cur.word;
+      document.getElementById('listen-hint-btn').textContent = '읽기 힌트 보기';
+
+      // Build 4 meaning choices
+      const others = getAllWords().filter(w => w.id !== cur.id && w.meaning !== cur.meaning);
+      const distractors = [];
+      const shuf = [...others].sort(() => Math.random() - 0.5);
+      for (const item of shuf) {
+        if (distractors.length >= 3) break;
+        if (!distractors.some(d => d.meaning === item.meaning)) distractors.push(item);
+      }
+      const options = [cur, ...distractors].sort(() => Math.random() - 0.5);
+      const wrap = document.getElementById('listen-options');
+      wrap.innerHTML = '';
+
+      options.forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.wordId = opt.id;
+        b.className = 'w-full p-4 rounded-2xl border-2 border-[#E8E4DC] bg-white hover:border-[#1CB0F6] text-left font-bold text-sm sm:text-base text-[#252836] shadow-xs transition-all whitespace-normal leading-snug';
+        b.textContent = opt.meaning;
+        b.addEventListener('click', () => handleListenAnswer(opt.id, cur, b));
+        wrap.appendChild(b);
+      });
+
+      // Auto-read aloud cleanly
+      setTimeout(() => speakJapanese(cur.word, 0.88), 180);
+    }
+
+    function handleListenAnswer(selectedId, cur, clickedBtn) {
+      if (listenAnswered) return;
+      listenAnswered = true;
+      const ok = selectedId === cur.id;
+
+      document.querySelectorAll('#listen-options button').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.wordId === cur.id) {
+          b.className = 'w-full p-4 rounded-2xl border-2 border-[#58CC02] bg-[#E6F8DB] text-[#2E7D12] text-left font-bold text-sm sm:text-base transition-all whitespace-normal leading-snug';
+        } else if (b === clickedBtn && !ok) {
+          b.className = 'w-full p-4 rounded-2xl border-2 border-[#C84B31] bg-[#FBECE8] text-[#9E3520] text-left font-bold text-sm sm:text-base transition-all whitespace-normal leading-snug animate-shake';
+        } else {
+          b.className = 'w-full p-4 rounded-2xl border-2 border-[#E8E4DC] bg-[#FAF8F5] opacity-50 text-left font-bold text-sm sm:text-base text-[#6B7085] whitespace-normal leading-snug';
+        }
+      });
+
+      const fb = document.getElementById('listen-feedback');
+      const fbTitle = document.getElementById('listen-feedback-title');
+      const fbDetail = document.getElementById('listen-feedback-detail');
+      fb.classList.remove('hidden');
+
+      if (ok) {
+        listenScore++;
+        document.getElementById('listen-score').textContent = String(listenScore);
+        fb.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-[#E6F8DB] text-[#2E7D12] border border-[#BBE5A0]';
+        fbTitle.textContent = '정답이에요! 👂';
+        state.wordStatus[cur.id] = 'mastered';
+        updateTodayHistory(cur.id, true);
+        recordQuizAttempt(true);
+        awardXP(10);
+      } else {
+        listenWrong.push(cur);
+        fb.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-[#FBECE8] text-[#9E3520] border border-[#F5D2CC]';
+        fbTitle.textContent = '아쉬워요! 다시 들어보세요.';
+        state.wordStatus[cur.id] = 'review';
+        updateTodayHistory(cur.id, false);
+        recordQuizAttempt(false);
+      }
+      fbDetail.textContent = `${cur.word} (${cur.reading}) — ${cur.meaning}`;
+      document.getElementById('listen-next-btn').textContent = listenIdx + 1 < listenPool.length ? '다음 문제' : '결과 보기';
+    }
+
+    function initListenEvents() {
+      document.getElementById('listen-play-btn').addEventListener('click', () => {
+        const cur = listenPool[listenIdx];
+        if (cur) speakJapanese(cur.word, 0.88);
+      });
+      document.getElementById('listen-slow-btn').addEventListener('click', () => {
+        const cur = listenPool[listenIdx];
+        if (cur) speakJapanese(cur.word, 0.58);
+      });
+      document.getElementById('listen-hint-btn').addEventListener('click', () => {
+        const h = document.getElementById('listen-hint-text');
+        const showing = !h.classList.contains('hidden');
+        h.classList.toggle('hidden', showing);
+        document.getElementById('listen-hint-btn').textContent = showing ? '읽기 힌트 보기' : '힌트 숨기기';
+      });
+      document.getElementById('listen-next-btn').addEventListener('click', () => {
+        if (listenIdx + 1 < listenPool.length) {
+          listenIdx++;
+          renderListenQuestion();
+        } else {
+          document.getElementById('listen-progress-bar').style.width = '100%';
+          document.getElementById('listen-play-area').classList.add('hidden');
+          document.getElementById('listen-result-box').classList.remove('hidden');
+          const total = listenPool.length;
+          const pct = total > 0 ? Math.round((listenScore / total) * 100) : 0;
+          document.getElementById('listen-res-total').textContent = String(total);
+          document.getElementById('listen-res-score').textContent = String(listenScore);
+          document.getElementById('listen-res-pct').textContent = String(pct);
+          document.getElementById('listen-res-emoji').textContent = pct === 100 ? '🏆' : (pct >= 70 ? '🎉' : '🎧');
+          document.getElementById('listen-retry-wrong').classList.toggle('hidden', listenWrong.length === 0);
+          if (pct === 100) triggerConfetti();
+        }
+      });
+      document.getElementById('listen-retry-all').addEventListener('click', () => initListenQuiz());
+      document.getElementById('listen-retry-wrong').addEventListener('click', () => initListenQuiz(listenWrong));
     }
 
     // Boot
@@ -3213,6 +4084,8 @@
     }
     initEvents();
     initKanaEvents();
+    initDuoQuizEvents();
+    initListenEvents();
     renderAll();
   </script>
 </body>
