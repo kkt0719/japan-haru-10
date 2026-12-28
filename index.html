@@ -436,9 +436,11 @@
             <button type="button" data-kana-script="hira" class="kana-script-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#252836] shadow-sm transition-all">히라가나 ひらがな</button>
             <button type="button" data-kana-script="kata" class="kana-script-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all">가타카나 カタカナ</button>
           </div>
-          <button id="kana-quiz-toggle-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#C84B31] text-white text-xs font-semibold hover:bg-[#AE3F28] transition-colors">
-            가나 퀴즈
-          </button>
+          <div class="flex items-center gap-1 bg-[#F3EFE9] p-1 rounded-xl">
+            <button id="kana-mode-chart" type="button" class="kana-submode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#252836] shadow-sm transition-all">표</button>
+            <button id="kana-mode-write" type="button" class="kana-submode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all">쓰기 연습</button>
+            <button id="kana-mode-quiz" type="button" class="kana-submode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all">퀴즈</button>
+          </div>
         </div>
 
         <div id="kana-chart-view" class="flex flex-col gap-3">
@@ -459,12 +461,66 @@
                 <p id="kana-sel-ex" class="text-xs text-[#6B7085] mt-0.5 truncate">카드를 눌러 발음을 듣고 연습하세요</p>
               </div>
             </div>
-            <button id="kana-sel-speak" type="button" class="p-2.5 rounded-full bg-[#FBECE8] text-[#C84B31] hover:bg-[#F7DCD4] transition-colors shrink-0" aria-label="가나 발음 듣기">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="kana-sel-write" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#252836] text-white text-xs font-semibold hover:bg-[#3A3E52] transition-colors">쓰기</button>
+              <button id="kana-sel-speak" type="button" class="p-2.5 rounded-full bg-[#FBECE8] text-[#C84B31] hover:bg-[#F7DCD4] transition-colors" aria-label="가나 발음 듣기">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+              </button>
+            </div>
           </div>
 
           <div id="kana-grid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <div id="kana-write-view" class="hidden flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-[#E8E4DC] rounded-2xl px-4 py-3">
+            <div class="flex items-baseline gap-2 min-w-0 flex-wrap">
+              <span id="kw-char-label" class="jp-font text-2xl font-bold text-[#C84B31]">あ</span>
+              <span id="kw-pron-label" class="text-sm font-bold text-[#252836]">아</span>
+              <span id="kw-ro-label" class="text-xs text-[#6B7085]">(a)</span>
+              <span id="kw-ex-label" class="text-xs text-[#8E93A6] truncate">예: あさ (아침)</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="kw-counter" class="text-xs font-medium text-[#6B7085]">1 / 46</span>
+              <button id="kw-speak-btn" type="button" class="p-2 rounded-full bg-[#FBECE8] text-[#C84B31] hover:bg-[#F7DCD4] transition-colors" aria-label="발음 듣기">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-2.5">
+            <div class="relative w-full max-w-[300px] aspect-square rounded-3xl border-2 border-[#E2DCD0] bg-[#FFFDF9] shadow-inner overflow-hidden select-none">
+              <canvas id="kana-write-canvas" class="w-full h-full block cursor-crosshair" style="touch-action: none;"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full max-w-[320px]">
+              <button id="kw-toggle-guide" type="button" class="px-3 py-1.5 rounded-xl border border-[#E8E4DC] bg-white text-xs font-semibold text-[#252836] hover:bg-[#F3EFE9] transition-colors flex items-center gap-1.5">
+                <span id="kw-guide-dot" class="w-2 h-2 rounded-full bg-[#2E7D5B]"></span>
+                따라쓰기
+              </button>
+              <button id="kw-color-ink" type="button" class="w-6 h-6 rounded-full bg-[#252836] ring-2 ring-offset-1 ring-[#252836]" aria-label="검정 펜"></button>
+              <button id="kw-color-red" type="button" class="w-6 h-6 rounded-full bg-[#C84B31] opacity-75 hover:opacity-100" aria-label="붉은 펜"></button>
+              <button id="kw-undo-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[#E8E4DC] bg-white text-xs font-semibold text-[#4B5066] hover:bg-[#F3EFE9] transition-colors">
+                되돌리기
+              </button>
+              <button id="kw-clear-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[#F5D2CC] bg-[#FFF5F3] text-xs font-semibold text-[#C84B31] hover:bg-[#FBECE8] transition-colors">
+                지우기
+              </button>
+            </div>
+
+            <div class="grid grid-cols-12 gap-2 w-full max-w-[320px] pt-1">
+              <button id="kw-prev-btn" type="button" class="col-span-3 py-2.5 rounded-xl border border-[#E8E4DC] bg-white hover:bg-[#F3EFE9] text-xs font-semibold text-[#252836] transition-colors">
+                이전
+              </button>
+              <button id="kw-done-btn" type="button" class="col-span-6 py-2.5 rounded-xl bg-[#2E7D5B] hover:bg-[#246348] text-white text-xs font-semibold transition-colors">
+                연습 완료 ✓
+              </button>
+              <button id="kw-next-btn" type="button" class="col-span-3 py-2.5 rounded-xl border border-[#E8E4DC] bg-white hover:bg-[#F3EFE9] text-xs font-semibold text-[#252836] transition-colors">
+                다음
+              </button>
+            </div>
+            <p class="text-[11px] text-[#8E93A6]">점선 칸 밖에 빈 공간을 누르면 표로 돌아갑니다</p>
+          </div>
         </div>
 
         <div id="kana-quiz-view" class="hidden py-3 text-center">
@@ -1661,6 +1717,7 @@
         reseededEasyV1: false,
         showFurigana: true,
         showPron: false,
+        practicedKana: {},
         wordStatus: {}, // { [id]: 'mastered' | 'review' }
         customWords: [],
         todayKey: getTodayKey(),
@@ -2729,7 +2786,14 @@
 
     let kanaScript = 'hira';
     let kanaGroup = 'basic';
-    let kanaQuizOpen = false;
+    let kanaSubMode = 'chart'; // 'chart' | 'write' | 'quiz'
+    let kwIndex = 0;
+    let kwShowGuide = true;
+    let kwPenColor = '#252836';
+    let kwStrokes = [];
+    let kwCurrentStroke = null;
+    let kwDrawing = false;
+    let kwCanvasReady = false;
     let kanaQuizStreak = 0;
     let kanaCurrentQuizItem = null;
     let selectedKanaChar = 'あ';
@@ -2759,11 +2823,22 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         const isSel = selectedKanaChar === ch;
+        const isPracticed = state.practicedKana && state.practicedKana[ch];
         btn.className = isSel
-          ? 'h-20 rounded-2xl border-2 border-[#C84B31] bg-[#FBECE8] flex flex-col items-center justify-center transition-all'
-          : 'h-20 rounded-2xl border border-[#E8E4DC] bg-[#FAF8F5] hover:bg-white hover:border-[#C84B31] flex flex-col items-center justify-center transition-all';
+          ? 'h-20 rounded-2xl border-2 border-[#C84B31] bg-[#FBECE8] flex flex-col items-center justify-center transition-all relative'
+          : (isPracticed
+            ? 'h-20 rounded-2xl border border-[#BBE0CE] bg-[#E6F4EE]/70 hover:bg-[#E6F4EE] flex flex-col items-center justify-center transition-all relative'
+            : 'h-20 rounded-2xl border border-[#E8E4DC] bg-[#FAF8F5] hover:bg-white hover:border-[#C84B31] flex flex-col items-center justify-center transition-all relative');
         btn.innerHTML = `<span class="jp-font text-3xl sm:text-4xl font-bold text-[#252836] leading-none">${ch}</span><span class="text-[10px] font-medium text-[#6B7085] mt-1">${ko}</span>`;
         btn.addEventListener('click', () => {
+          if (selectedKanaChar === ch) {
+            const list = getWritableKanaList();
+            const foundIdx = list.findIndex(entry => (kanaScript === 'hira' ? entry[0] : entry[1]) === ch);
+            if (foundIdx >= 0) kwIndex = foundIdx;
+            kwStrokes = [];
+            setKanaSubMode('write');
+            return;
+          }
           selectedKanaChar = ch;
           document.getElementById('kana-sel-char').textContent = ch;
           document.getElementById('kana-sel-ko').textContent = ko;
@@ -2821,6 +2896,188 @@
       });
     }
 
+    function getWritableKanaList() {
+      return getKanaDataset().filter(item => item[0]);
+    }
+
+    function setKanaSubMode(mode) {
+      kanaSubMode = mode;
+      document.getElementById('kana-chart-view').classList.toggle('hidden', mode !== 'chart');
+      document.getElementById('kana-write-view').classList.toggle('hidden', mode !== 'write');
+      document.getElementById('kana-quiz-view').classList.toggle('hidden', mode !== 'quiz');
+
+      const map = { chart: 'kana-mode-chart', write: 'kana-mode-write', quiz: 'kana-mode-quiz' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const active = k === mode;
+        el.className = active
+          ? 'kana-submode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#252836] shadow-sm transition-all'
+          : 'kana-submode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#6B7085] hover:text-[#252836] transition-all';
+      });
+
+      if (mode === 'chart') {
+        renderKanaGrid();
+      } else if (mode === 'write') {
+        setupKanaWriteCanvas();
+        renderKanaWriteItem();
+      } else if (mode === 'quiz') {
+        nextKanaQuizQuestion();
+      }
+    }
+
+    function setupKanaWriteCanvas() {
+      const canvas = document.getElementById('kana-write-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const size = Math.max(240, Math.round(rect.width || 280));
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (kwCanvasReady) return;
+      kwCanvasReady = true;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        kwDrawing = true;
+        const p = getPos(e);
+        kwCurrentStroke = { color: kwPenColor, points: [p] };
+        kwStrokes.push(kwCurrentStroke);
+        drawKanaWriteCanvas();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!kwDrawing || !kwCurrentStroke) return;
+        e.preventDefault();
+        kwCurrentStroke.points.push(getPos(e));
+        drawKanaWriteCanvas();
+      });
+
+      const endStroke = () => {
+        kwDrawing = false;
+        kwCurrentStroke = null;
+      };
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+      canvas.addEventListener('pointerleave', endStroke);
+      window.addEventListener('resize', () => {
+        if (kanaSubMode === 'write') {
+          const r = canvas.getBoundingClientRect();
+          if (r.width > 0) {
+            const sz = Math.round(r.width);
+            const d = window.devicePixelRatio || 1;
+            canvas.width = sz * d;
+            canvas.height = sz * d;
+            canvas.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+            drawKanaWriteCanvas();
+          }
+        }
+      });
+    }
+
+    function drawKanaWriteCanvas() {
+      const canvas = document.getElementById('kana-write-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const size = canvas.width / dpr;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Paper background
+      ctx.fillStyle = '#FFFDF9';
+      ctx.fillRect(0, 0, size, size);
+
+      // Practice grid guidelines (genkouyoushi style)
+      ctx.save();
+      ctx.strokeStyle = '#E6DFD3';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(size / 2, 12);
+      ctx.lineTo(size / 2, size - 12);
+      ctx.moveTo(12, size / 2);
+      ctx.lineTo(size - 12, size / 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#F0EAE0';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 8]);
+      ctx.beginPath();
+      ctx.moveTo(16, 16);
+      ctx.lineTo(size - 16, size - 16);
+      ctx.moveTo(size - 16, 16);
+      ctx.lineTo(16, size - 16);
+      ctx.stroke();
+      ctx.restore();
+
+      // Trace guide character
+      const list = getWritableKanaList();
+      const item = list[kwIndex] || list[0];
+      if (kwShowGuide && item) {
+        const ch = kanaScript === 'hira' ? item[0] : item[1];
+        const fontSize = ch.length > 1 ? size * 0.44 : size * 0.66;
+        ctx.save();
+        ctx.fillStyle = 'rgba(200, 75, 49, 0.14)';
+        ctx.font = `700 ${fontSize}px 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ch, size / 2, size / 2 + size * 0.03);
+        ctx.restore();
+      }
+
+      // User brush strokes
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(9, size * 0.042);
+
+      kwStrokes.forEach(stroke => {
+        if (!stroke.points || stroke.points.length === 0) return;
+        ctx.strokeStyle = stroke.color;
+        ctx.fillStyle = stroke.color;
+        if (stroke.points.length === 1) {
+          ctx.beginPath();
+          ctx.arc(stroke.points[0].x, stroke.points[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+          ctx.stroke();
+        }
+      });
+    }
+
+    function renderKanaWriteItem() {
+      const list = getWritableKanaList();
+      if (list.length === 0) return;
+      if (kwIndex >= list.length) kwIndex = 0;
+      if (kwIndex < 0) kwIndex = list.length - 1;
+      const item = list[kwIndex];
+      const ch = kanaScript === 'hira' ? item[0] : item[1];
+      document.getElementById('kw-char-label').textContent = ch;
+      document.getElementById('kw-pron-label').textContent = item[2];
+      document.getElementById('kw-ro-label').textContent = `(${item[3]})`;
+      document.getElementById('kw-ex-label').textContent = `예: ${item[4]}`;
+      document.getElementById('kw-counter').textContent = `${kwIndex + 1} / ${list.length}`;
+      document.getElementById('kw-guide-dot').className = `w-2 h-2 rounded-full ${kwShowGuide ? 'bg-[#2E7D5B]' : 'bg-[#D1CCC2]'}`;
+      const doneBtn = document.getElementById('kw-done-btn');
+      const isDone = state.practicedKana && state.practicedKana[ch];
+      doneBtn.textContent = isDone ? '연습 완료됨 ✓ (다음)' : '연습 완료 ✓';
+      drawKanaWriteCanvas();
+    }
+
     function initKanaEvents() {
       document.querySelectorAll('.kana-script-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2836,8 +3093,10 @@
           document.getElementById('kana-sel-ko').textContent = '아';
           document.getElementById('kana-sel-ro').textContent = '(a)';
           document.getElementById('kana-sel-ex').textContent = '예: あさ (아침)';
+          kwStrokes = [];
           renderKanaGrid();
-          if (kanaQuizOpen) nextKanaQuizQuestion();
+          if (kanaSubMode === 'write') renderKanaWriteItem();
+          if (kanaSubMode === 'quiz') nextKanaQuizQuestion();
         });
       });
 
@@ -2850,7 +3109,10 @@
               ? 'kana-group-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#252836] text-white transition-colors'
               : 'kana-group-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F3EFE9] text-[#6B7085] hover:text-[#252836] transition-colors';
           });
+          kwIndex = 0;
+          kwStrokes = [];
           renderKanaGrid();
+          if (kanaSubMode === 'write') renderKanaWriteItem();
         });
       });
 
@@ -2862,12 +3124,82 @@
         if (kanaCurrentQuizItem) speakJapanese(kanaCurrentQuizItem[0]);
       });
 
-      document.getElementById('kana-quiz-toggle-btn').addEventListener('click', () => {
-        kanaQuizOpen = !kanaQuizOpen;
-        document.getElementById('kana-chart-view').classList.toggle('hidden', kanaQuizOpen);
-        document.getElementById('kana-quiz-view').classList.toggle('hidden', !kanaQuizOpen);
-        document.getElementById('kana-quiz-toggle-btn').textContent = kanaQuizOpen ? '표로 돌아가기' : '가나 퀴즈';
-        if (kanaQuizOpen) nextKanaQuizQuestion();
+      document.getElementById('kana-mode-chart').addEventListener('click', () => setKanaSubMode('chart'));
+      document.getElementById('kana-mode-write').addEventListener('click', () => setKanaSubMode('write'));
+      document.getElementById('kana-mode-quiz').addEventListener('click', () => setKanaSubMode('quiz'));
+
+      document.getElementById('kana-sel-write').addEventListener('click', () => {
+        const list = getWritableKanaList();
+        const foundIdx = list.findIndex(item => (kanaScript === 'hira' ? item[0] : item[1]) === selectedKanaChar);
+        if (foundIdx >= 0) kwIndex = foundIdx;
+        kwStrokes = [];
+        setKanaSubMode('write');
+      });
+
+      document.getElementById('kw-speak-btn').addEventListener('click', () => {
+        const item = getWritableKanaList()[kwIndex];
+        if (item) speakJapanese(item[0]);
+      });
+
+      document.getElementById('kw-toggle-guide').addEventListener('click', () => {
+        kwShowGuide = !kwShowGuide;
+        renderKanaWriteItem();
+      });
+
+      document.getElementById('kw-color-ink').addEventListener('click', () => {
+        kwPenColor = '#252836';
+        document.getElementById('kw-color-ink').className = 'w-6 h-6 rounded-full bg-[#252836] ring-2 ring-offset-1 ring-[#252836]';
+        document.getElementById('kw-color-red').className = 'w-6 h-6 rounded-full bg-[#C84B31] opacity-75 hover:opacity-100';
+      });
+
+      document.getElementById('kw-color-red').addEventListener('click', () => {
+        kwPenColor = '#C84B31';
+        document.getElementById('kw-color-red').className = 'w-6 h-6 rounded-full bg-[#C84B31] ring-2 ring-offset-1 ring-[#C84B31]';
+        document.getElementById('kw-color-ink').className = 'w-6 h-6 rounded-full bg-[#252836] opacity-75 hover:opacity-100';
+      });
+
+      document.getElementById('kw-undo-btn').addEventListener('click', () => {
+        if (kwStrokes.length > 0) {
+          kwStrokes.pop();
+          drawKanaWriteCanvas();
+        }
+      });
+
+      document.getElementById('kw-clear-btn').addEventListener('click', () => {
+        kwStrokes = [];
+        drawKanaWriteCanvas();
+      });
+
+      document.getElementById('kw-prev-btn').addEventListener('click', () => {
+        kwIndex--;
+        kwStrokes = [];
+        renderKanaWriteItem();
+      });
+
+      document.getElementById('kw-next-btn').addEventListener('click', () => {
+        kwIndex++;
+        kwStrokes = [];
+        renderKanaWriteItem();
+      });
+
+      document.getElementById('kana-write-view').addEventListener('click', (e) => {
+        if (e.target.closest('#kana-write-canvas') || e.target.closest('button')) return;
+        setKanaSubMode('chart');
+      });
+
+      document.getElementById('kw-done-btn').addEventListener('click', () => {
+        const list = getWritableKanaList();
+        const item = list[kwIndex];
+        if (item) {
+          const ch = kanaScript === 'hira' ? item[0] : item[1];
+          if (!state.practicedKana) state.practicedKana = {};
+          state.practicedKana[ch] = true;
+          saveState();
+          showToast(`"${ch}" 쓰기 연습 완료!`);
+        }
+        kwIndex = (kwIndex + 1) % list.length;
+        kwStrokes = [];
+        renderKanaWriteItem();
       });
     }
 
