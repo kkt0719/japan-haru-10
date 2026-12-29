@@ -172,9 +172,16 @@
     <section class="bg-white rounded-2xl border border-[#E8E4DC] p-4 sm:p-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-[#C84B31]">오늘의 학습</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="banner-mode-label" class="text-xs font-semibold uppercase tracking-wider text-[#C84B31]">오늘의 학습</span>
             <span id="daily-cap-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F3EFE9] text-[#6B7085]">최대 10개</span>
+            <select id="review-date-select" aria-label="복습할 날짜 선택" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#E8E4DC] text-[#252836] hover:border-[#C84B31] focus:outline-none focus:ring-2 focus:ring-[#F5D2CC] cursor-pointer">
+              <option value="">오늘 단어</option>
+            </select>
+          </div>
+          <div id="review-mode-bar" class="hidden mt-2 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#FEF5E7] border border-[#F3DFBC] text-xs text-[#8A5A10]">
+            <span id="review-mode-text" class="font-semibold">이전 날짜 복습 중</span>
+            <button id="review-back-today-btn" type="button" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#F3DFBC] text-[11px] font-bold text-[#B7791F] hover:bg-[#FFF9F0] transition-colors shrink-0">오늘로 돌아가기</button>
           </div>
           <p class="text-sm sm:text-base font-bold text-[#252836] mt-0.5">
             <span id="progress-done">0</span> / <span id="progress-total">10</span>개 완료
@@ -1972,6 +1979,7 @@
     let currentCardIndex = 0;
     let isFlipped = false;
     let activeTab = 'study';
+    let reviewDateKey = null; // null = today, 'YYYY-MM-DD' = past date review
     let listFilter = 'today';
     let listLimit = 50;
 
@@ -2000,6 +2008,8 @@
         const valid = state.todayWordIds.filter(id => Boolean(findWordById(id))).slice(0, goal);
         if (valid.length === goal || valid.length === getAllWords().length) {
           state.todayWordIds = valid;
+          if (!state.history[today]) state.history[today] = { doneIds: [], completed: false };
+          state.history[today].wordIds = [...valid];
           return;
         }
       }
@@ -2048,16 +2058,67 @@
       if (!state.history[today]) {
         state.history[today] = { doneIds: [], completed: false };
       }
+      state.history[today].wordIds = [...state.todayWordIds];
+      reviewDateKey = null;
       currentCardIndex = 0;
       isFlipped = false;
       saveState();
     }
 
+    function getWordIdsForDate(dateKey) {
+      if (!dateKey || dateKey === getTodayKey()) return state.todayWordIds || [];
+      const rec = state.history && state.history[dateKey];
+      if (!rec) return [];
+      const ids = (Array.isArray(rec.wordIds) && rec.wordIds.length > 0)
+        ? rec.wordIds
+        : (Array.isArray(rec.doneIds) ? rec.doneIds : []);
+      return ids.filter(id => Boolean(findWordById(id)));
+    }
+
+    function getStudiedDateKeys() {
+      const today = getTodayKey();
+      const keys = Object.keys(state.history || {}).filter(k => {
+        if (k === today) return false;
+        return getWordIdsForDate(k).length > 0;
+      });
+      return keys.sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+    }
+
+    function selectStudyDate(dateKey) {
+      const today = getTodayKey();
+      if (!dateKey || dateKey === today) {
+        reviewDateKey = null;
+      } else if (getWordIdsForDate(dateKey).length > 0) {
+        reviewDateKey = dateKey;
+      } else {
+        reviewDateKey = null;
+      }
+      currentCardIndex = 0;
+      isFlipped = false;
+      renderAll();
+      if (typeof initQuiz === 'function' && activeTab === 'quiz') {
+        initQuiz();
+      }
+      if (reviewDateKey) {
+        showToast(`${formatKoreanDate(reviewDateKey)} 단어 복습을 시작해요`);
+      } else {
+        showToast('오늘의 단어로 돌아왔어요');
+      }
+    }
+
     function getTodayWords() {
+      if (reviewDateKey && reviewDateKey !== getTodayKey()) {
+        return getWordIdsForDate(reviewDateKey).map(id => findWordById(id)).filter(Boolean);
+      }
       return state.todayWordIds.map(id => findWordById(id)).filter(Boolean).slice(0, MAX_DAILY);
     }
 
     function updateTodayHistory(wordId, mastered) {
+      // When reviewing a past date, keep today's history & streak untouched
+      if (reviewDateKey && reviewDateKey !== getTodayKey()) {
+        saveState();
+        return;
+      }
       const today = getTodayKey();
       if (!state.history[today]) {
         state.history[today] = { doneIds: [], completed: false };
@@ -2209,18 +2270,55 @@
       const done = words.filter(w => state.wordStatus[w.id] === 'mastered').length;
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
-      document.getElementById('daily-cap-badge').textContent = `목표 ${state.dailyGoal}개 (최대 ${MAX_DAILY})`;
+      const isReviewingPast = Boolean(reviewDateKey && reviewDateKey !== getTodayKey());
+      const modeLabel = document.getElementById('banner-mode-label');
+      if (modeLabel) {
+        modeLabel.textContent = isReviewingPast ? '날짜별 복습' : '오늘의 학습';
+      }
+      const reviewBar = document.getElementById('review-mode-bar');
+      const reviewText = document.getElementById('review-mode-text');
+      if (reviewBar && reviewText) {
+        if (isReviewingPast) {
+          reviewBar.classList.remove('hidden');
+          reviewText.textContent = `📅 ${formatKoreanDate(reviewDateKey)} 단어 복습 중 (${total}개)`;
+        } else {
+          reviewBar.classList.add('hidden');
+        }
+      }
+
+      // Populate past-date dropdown selector
+      const dateSel = document.getElementById('review-date-select');
+      if (dateSel) {
+        const pastKeys = getStudiedDateKeys();
+        const todayKey = getTodayKey();
+        const prevVal = isReviewingPast ? reviewDateKey : '';
+        let optHtml = `<option value="">오늘 (${formatKoreanDate(todayKey)})</option>`;
+        if (pastKeys.length === 0) {
+          optHtml += `<option value="" disabled>이전 학습 날짜가 쌓이면 표시돼요</option>`;
+        } else {
+          pastKeys.forEach(k => {
+            const cnt = getWordIdsForDate(k).length;
+            const rec = state.history[k];
+            const mark = rec && rec.completed ? ' ✓' : '';
+            optHtml += `<option value="${k}">${formatKoreanDate(k)} · ${cnt}개${mark}</option>`;
+          });
+        }
+        dateSel.innerHTML = optHtml;
+        dateSel.value = prevVal;
+      }
+
+      document.getElementById('daily-cap-badge').textContent = isReviewingPast ? `${total}개 복습` : `목표 ${state.dailyGoal}개 (최대 ${MAX_DAILY})`;
       document.getElementById('progress-done').textContent = String(done);
       document.getElementById('progress-total').textContent = String(total);
       document.getElementById('progress-bar').style.width = `${pct}%`;
 
       const statusText = document.getElementById('progress-status-text');
       if (done === 0) {
-        statusText.textContent = '카드를 눌러 오늘 단어를 시작해요';
+        statusText.textContent = isReviewingPast ? '이 날의 단어를 다시 외워보세요' : '카드를 눌러 오늘 단어를 시작해요';
       } else if (done < total) {
         statusText.textContent = `${total - done}개 남았어요`;
       } else {
-        statusText.textContent = '오늘 목표 완료!';
+        statusText.textContent = isReviewingPast ? '이 날 단어 모두 완료!' : '오늘 목표 완료!';
       }
 
       // Render 7-day strip
@@ -2236,8 +2334,15 @@
         const doneComplete = rec && rec.completed;
         const hasPartial = rec && rec.doneIds && rec.doneIds.length > 0;
 
-        const cell = document.createElement('div');
-        cell.className = 'flex flex-col items-center gap-1';
+        const canSelectDate = isToday || getWordIdsForDate(key).length > 0;
+        const isSelectedDate = (isToday && !isReviewingPast) || (isReviewingPast && reviewDateKey === key);
+        const cell = document.createElement(canSelectDate ? 'button' : 'div');
+        if (canSelectDate) {
+          cell.type = 'button';
+          cell.title = isToday ? '오늘 단어로 보기' : `${formatKoreanDate(key)} 단어 복습하기`;
+          cell.addEventListener('click', () => selectStudyDate(isToday ? null : key));
+        }
+        cell.className = `flex flex-col items-center gap-1 ${canSelectDate ? 'cursor-pointer hover:opacity-85 transition-opacity' : ''} ${isSelectedDate && !isToday ? 'scale-105' : ''}`;
         const dot = document.createElement('div');
         dot.className = 'w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-colors ';
         if (doneComplete) {
@@ -3006,6 +3111,14 @@
         });
       });
 
+      const revSel = document.getElementById('review-date-select');
+      if (revSel) {
+        revSel.addEventListener('change', (e) => selectStudyDate(e.target.value || null));
+      }
+      const revBackBtn = document.getElementById('review-back-today-btn');
+      if (revBackBtn) {
+        revBackBtn.addEventListener('click', () => selectStudyDate(null));
+      }
       document.getElementById('open-settings-btn').addEventListener('click', () => {
         goalRange.value = String(state.dailyGoal);
         goalVal.textContent = String(state.dailyGoal);
