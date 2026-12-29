@@ -228,8 +228,11 @@
     </section>
 
     <!-- Navigation Tabs -->
-    <nav class="grid grid-cols-4 gap-1 bg-[#EFECE5] p-1 rounded-2xl" role="tablist" aria-label="학습 모드">
-      <button type="button" data-tab="study" class="tab-btn active py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-white text-[#252836] shadow-sm whitespace-nowrap">
+    <nav class="grid grid-cols-5 gap-1 bg-[#EFECE5] p-1 rounded-2xl" role="tablist" aria-label="학습 모드">
+      <button type="button" data-tab="path" class="tab-btn py-2.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-[#6B7085] hover:text-[#252836] whitespace-nowrap">
+        코스
+      </button>
+      <button type="button" data-tab="study" class="tab-btn active py-2.5 px-1 sm:px-2.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-white text-[#252836] shadow-sm whitespace-nowrap">
         플래시카드
       </button>
       <button type="button" data-tab="quiz" class="tab-btn py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-[#6B7085] hover:text-[#252836] whitespace-nowrap">
@@ -243,8 +246,62 @@
       </button>
     </nav>
 
+    <!-- TAB 0: Duolingo-style Stepping-Stone Learning Path -->
+    <section id="tab-path" class="tab-panel hidden flex flex-col gap-4 animate-in">
+      <!-- Section Banner Card -->
+      <div class="rounded-2xl bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white p-4 sm:p-5 shadow-md border-b-4 border-[#1D4ED8] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-100">전체 1,000단어 · 100단계 + 가나 10단계</p>
+          <h2 class="text-base sm:text-lg font-extrabold tracking-tight mt-0.5 truncate">여행 테마 &amp; 가나 징검다리</h2>
+          <p class="text-xs text-blue-100 mt-1">단계당 10단어 · 쉬운 단어부터 순서대로</p>
+        </div>
+        <div class="shrink-0 text-right bg-white/15 backdrop-blur-xs rounded-xl px-3 py-2 border border-white/20">
+          <div class="text-[10px] font-semibold text-blue-100">완료 단계</div>
+          <div class="text-base font-extrabold leading-tight"><span id="path-done-count">0</span> / <span id="path-total-count">110</span></div>
+        </div>
+      </div>
+
+      <!-- Course Filter Bar + Jump to Current Stage -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+        <button type="button" id="path-jump-current-btn" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-[#C84B31] text-white hover:bg-[#AD3E27] transition-colors">현재 단계 ↓</button>
+        <button type="button" data-path-filter="all" class="path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[#252836] bg-[#252836] text-white">전체 (110)</button>
+        <button type="button" data-path-filter="공항·교통" class="path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-[#E8E4DC] bg-white text-[#4B5066]">✈️ 공항·교통 (20)</button>
+        <button type="button" data-path-filter="식당" class="path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-[#E8E4DC] bg-white text-[#4B5066]">🍜 식당 (20)</button>
+        <button type="button" data-path-filter="호텔" class="path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-[#E8E4DC] bg-white text-[#4B5066]">🏨 호텔 (20)</button>
+        <button type="button" data-path-filter="쇼핑" class="path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-[#E8E4DC] bg-white text-[#4B5066]">🏪 편의점·쇼핑 (20)</button>
+        <button type="button" data-path-filter="길찾기·회화" class="path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-[#E8E4DC] bg-white text-[#4B5066]">🗺️ 길찾기·회화 (20)</button>
+        <button type="button" data-path-filter="kana" class="path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-[#E8E4DC] bg-white text-[#4B5066]">あ 가나 (10)</button>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] font-semibold text-[#4B5066] bg-white border border-[#E8E4DC] rounded-xl px-3 py-2">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#2E7D5B] inline-block"></span>학습 완료</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#C84B31] ring-2 ring-[#F5D2CC] inline-block"></span>지금 추천</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#60A5FA] inline-block"></span>테마 단어</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#F59E0B] inline-block"></span>히라가나·가타카나</span>
+      </div>
+
+      <!-- Winding Stepping-Stone Nodes Container -->
+      <div id="learning-path-list" class="relative bg-white rounded-3xl border border-[#E8E4DC] px-4 sm:px-6 py-6 shadow-sm flex flex-col gap-5 overflow-hidden"></div>
+    </section>
+
     <!-- TAB 1: Flashcard Study -->
     <section id="tab-study" class="tab-panel flex flex-col gap-4 animate-in">
+      <!-- Theme Selector Buttons for Today's Words -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-semibold text-[#6B7085]">오늘의 단어 테마 선택 (쉬운 단어부터)</span>
+          <span id="active-theme-stage-label" class="font-bold text-[#C84B31]"></span>
+        </div>
+        <div id="study-theme-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1" role="group" aria-label="단어 테마 선택">
+          <button type="button" data-theme="all" class="theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">전체</button>
+          <button type="button" data-theme="공항·교통" class="theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">✈️ 공항·교통</button>
+          <button type="button" data-theme="호텔" class="theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">🏨 호텔</button>
+          <button type="button" data-theme="식당" class="theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">🍜 식당</button>
+          <button type="button" data-theme="쇼핑" class="theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">🏪 편의점·쇼핑</button>
+          <button type="button" data-theme="길찾기·회화" class="theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all">🗺️ 길찾기·회화</button>
+        </div>
+      </div>
       <!-- Quick toggles -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2">
@@ -836,15 +893,12 @@
 
       <div class="space-y-5">
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <label for="daily-goal-range" class="text-sm font-semibold text-[#252836]">하루 학습 단어 수</label>
-            <span class="text-sm font-bold text-[#C84B31]"><span id="goal-range-val">10</span>개</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-semibold text-[#252836]">하루 학습 단어 수</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FBECE8] text-[#C84B31]"><span id="goal-range-val">10</span>개 고정</span>
           </div>
-          <input id="daily-goal-range" type="range" min="3" max="10" step="1" value="10" class="w-full accent-[#C84B31]" />
-          <div class="flex justify-between text-[11px] text-[#8E93A6] mt-1">
-            <span>최소 3개</span>
-            <span>최대 10개</span>
-          </div>
+          <input id="daily-goal-range" type="hidden" value="10" />
+          <p class="text-[11px] text-[#8E93A6]">전체 1,000단어를 하루 10개씩 꾸준히 학습하도록 고정되어 있어요.</p>
         </div>
 
         <div class="pt-3 border-t border-[#F1EDE6]">
@@ -1945,6 +1999,7 @@
       const fallback = {
         dailyGoal: 10,
         levelMode: 'easy-first', // 'easy-first' | 'basic-only' | 'all-random'
+        todayTheme: 'all',
         reseededEasyV1: false,
         showFurigana: true,
         showPron: false,
@@ -1961,7 +2016,9 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
-        return { ...fallback, ...parsed };
+        const merged = { ...fallback, ...parsed };
+        merged.dailyGoal = 10;
+        return merged;
       } catch (e) {
         return fallback;
       }
@@ -1980,6 +2037,7 @@
     let isFlipped = false;
     let activeTab = 'study';
     let reviewDateKey = null; // null = today, 'YYYY-MM-DD' = past date review
+    let activeStageLabel = '';
     let listFilter = 'today';
     let listLimit = 50;
 
@@ -2001,7 +2059,7 @@
 
     function pickTodayWords(forceNew = false) {
       const today = getTodayKey();
-      const goal = Math.min(MAX_DAILY, Math.max(3, Number(state.dailyGoal) || 10));
+      const goal = 10;
       state.dailyGoal = goal;
 
       if (!forceNew && state.todayKey === today && Array.isArray(state.todayWordIds) && state.todayWordIds.length > 0) {
@@ -2031,13 +2089,16 @@
         // Group by difficulty tier, shuffle slightly inside tier, shorter words first in 기초
         if (mode === 'all-random') return shuffle(arr);
         const basic = shuffle(arr.filter(w => tierRank(w) === 0)).sort((a, b) => a.word.length - b.word.length);
-        const mid = shuffle(arr.filter(w => tierRank(w) === 1));
+        const mid = shuffle(arr.filter(w => tierRank(w) === 1)).sort((a, b) => a.word.length - b.word.length);
         const adv = shuffle(arr.filter(w => tierRank(w) === 2));
         if (mode === 'basic-only') return basic;
         return [...basic, ...mid, ...adv];
       };
 
-      const pool = mode === 'basic-only' ? all.filter(w => tierRank(w) === 0) : all;
+      const activeTheme = state.todayTheme || 'all';
+      let basePool = activeTheme === 'all' ? all : all.filter(w => w.category === activeTheme);
+      if (basePool.length === 0) basePool = all;
+      const pool = mode === 'basic-only' ? basePool.filter(w => tierRank(w) === 0) : basePool;
       const reviewWords = orderByEase(pool.filter(w => state.wordStatus[w.id] === 'review'));
       const newWords = orderByEase(pool.filter(w => !state.wordStatus[w.id]));
       const masteredWords = orderByEase(pool.filter(w => state.wordStatus[w.id] === 'mastered'));
@@ -2307,7 +2368,7 @@
         dateSel.value = prevVal;
       }
 
-      document.getElementById('daily-cap-badge').textContent = isReviewingPast ? `${total}개 복습` : `목표 ${state.dailyGoal}개 (최대 ${MAX_DAILY})`;
+      document.getElementById('daily-cap-badge').textContent = isReviewingPast ? `${total}개 복습` : '하루 10개 고정';
       document.getElementById('progress-done').textContent = String(done);
       document.getElementById('progress-total').textContent = String(total);
       document.getElementById('progress-bar').style.width = `${pct}%`;
@@ -2899,6 +2960,264 @@
         .replace(/"/g, '&quot;');
     }
 
+
+    // === Winding Stepping-Stone Course Path (Travel Themes + Kana Interleaved) ===
+    const KANA_COURSE_STAGES = [
+      { id: 'k1', afterRound: 1, type: 'kana', icon: 'あ', script: 'hira', group: 'basic', startChar: 'あ', chars: ['あ','い','う','え','お','か','き','く','け','こ'], title: '히라가나 청음 1', subtitle: 'あ ~ こ 발음·쓰기 익히기' },
+      { id: 'k2', afterRound: 2, type: 'kana', icon: 'ア', script: 'kata', group: 'basic', startChar: 'ア', chars: ['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ'], title: '가타카나 청음 1', subtitle: 'ア ~ コ 발음·쓰기 익히기' },
+      { id: 'k3', afterRound: 3, type: 'kana', icon: 'さ', script: 'hira', group: 'basic', startChar: 'さ', chars: ['さ','し','す','せ','そ','た','ち','つ','て','と','な','に','ぬ','ね','の'], title: '히라가나 청음 2', subtitle: 'さ ~ の 발음·쓰기 익히기' },
+      { id: 'k4', afterRound: 4, type: 'kana', icon: 'サ', script: 'kata', group: 'basic', startChar: 'サ', chars: ['サ','シ','ス','セ','ソ','タ','チ','ツ','テ','ト','ナ','ニ','ヌ','ネ','ノ'], title: '가타카나 청음 2', subtitle: 'サ ~ ノ 발음·쓰기 익히기' },
+      { id: 'k5', afterRound: 5, type: 'kana', icon: 'は', script: 'hira', group: 'basic', startChar: 'は', chars: ['は','ひ','ふ','へ','ほ','ま','み','む','め','も','や','ゆ','よ'], title: '히라가나 청음 3', subtitle: 'は ~ よ 발음·쓰기 익히기' },
+      { id: 'k6', afterRound: 6, type: 'kana', icon: 'ハ', script: 'kata', group: 'basic', startChar: 'ハ', chars: ['ハ','ヒ','フ','ヘ','ホ','マ','ミ','ム','メ','モ','ヤ','ユ','ヨ'], title: '가타카나 청음 3', subtitle: 'ハ ~ ヨ 발음·쓰기 익히기' },
+      { id: 'k7', afterRound: 7, type: 'kana', icon: 'ら', script: 'hira', group: 'basic', startChar: 'ら', chars: ['ら','り','る','れ','ろ','わ','を','ん'], title: '히라가나 마무리', subtitle: 'ら ~ ん 발음·쓰기 익히기' },
+      { id: 'k8', afterRound: 8, type: 'kana', icon: 'ラ', script: 'kata', group: 'basic', startChar: 'ラ', chars: ['ラ','リ','ル','レ','ロ','ワ','ヲ','ン'], title: '가타카나 마무리', subtitle: 'ラ ~ ン 발음·쓰기 익히기' },
+      { id: 'k9', afterRound: 9, type: 'kana', icon: 'が', script: 'hira', group: 'daku', startChar: 'が', chars: ['が','ぎ','ぐ','げ','ご','ざ','じ','ず','ぜ','ぞ','だ','で','ど','ば','び','ぶ','べ','ぼ','ぱ','ぴ','ぷ','ぺ','ぽ'], title: '히라가나 탁음·반탁음', subtitle: 'が ~ ぽ 소리 익히기' },
+      { id: 'k10', afterRound: 10, type: 'kana', icon: 'ガ', script: 'kata', group: 'daku', startChar: 'ガ', chars: ['ガ','ギ','グ','ゲ','ゴ','ザ','ジ','ズ','ゼ','ゾ','ダ','デ','ド','バ','ビ','ブ','ベ','ボ','パ','ピ','プ','ペ','ポ'], title: '가타카나 탁음·반탁음', subtitle: 'ガ ~ ポ 외래어 소리 익히기' }
+    ];
+
+    const CAT_ORDER_META = [
+      { category: '공항·교통', label: '공항·교통', icon: '✈️' },
+      { category: '식당', label: '식당', icon: '🍜' },
+      { category: '호텔', label: '호텔', icon: '🏨' },
+      { category: '쇼핑', label: '편의점·쇼핑', icon: '🏪' },
+      { category: '길찾기·회화', label: '길찾기·회화', icon: '🗺️' }
+    ];
+
+    let pathFilter = 'all'; // 'all' | category | 'kana'
+    let _sortedCatCache = {};
+
+    function getSortedWordsByCategory(category) {
+      if (_sortedCatCache[category]) return _sortedCatCache[category];
+      const tierRank = w => (w.level === '기초' ? 0 : w.level === '실전' ? 1 : 2);
+      const sorted = getAllWords()
+        .filter(w => w.category === category && !String(w.id).startsWith('custom-'))
+        .sort((a, b) => {
+          const ta = tierRank(a), tb = tierRank(b);
+          if (ta !== tb) return ta - tb;
+          if (a.word.length !== b.word.length) return a.word.length - b.word.length;
+          return String(a.id).localeCompare(String(b.id));
+        });
+      _sortedCatCache[category] = sorted;
+      return sorted;
+    }
+
+    // Build all 100 word stages (10 words each = ALL 1,000 words!) + 10 interleaved kana stages = 110 stages
+    function buildCourseStages() {
+      const stages = [];
+      let wordStageNo = 0;
+      const rounds = 20; // 20 rounds * 5 categories * 10 words = 1,000 words
+      for (let r = 0; r < rounds; r++) {
+        CAT_ORDER_META.forEach(meta => {
+          const words = getSortedWordsByCategory(meta.category);
+          const slice = words.slice(r * 10, r * 10 + 10);
+          if (slice.length === 0) return;
+          wordStageNo++;
+          const levels = slice.map(w => w.level || '기초');
+          const primaryLevel = levels.includes('심화') ? (levels.filter(l => l === '심화').length >= 5 ? '심화' : '실전') : (levels.filter(l => l === '실전').length >= 5 ? '실전' : '기초');
+          stages.push({
+            id: `w${wordStageNo}`,
+            type: 'words',
+            stageNo: wordStageNo,
+            round: r + 1,
+            icon: meta.icon,
+            category: meta.category,
+            level: primaryLevel,
+            offset: r * 10,
+            title: `${wordStageNo}단계 · ${meta.label} (${primaryLevel})`,
+            subtitle: `${meta.label} ${r * 10 + 1}~${r * 10 + slice.length}번 단어 (${slice.length}개)`
+          });
+        });
+        const kStage = KANA_COURSE_STAGES.find(k => k.afterRound === r + 1);
+        if (kStage) stages.push(kStage);
+      }
+      return stages;
+    }
+
+    const COURSE_STAGES = buildCourseStages();
+
+    function getStageWords(stage) {
+      if (!stage || stage.type !== 'words') return [];
+      const sorted = getSortedWordsByCategory(stage.category);
+      return sorted.slice(stage.offset || 0, (stage.offset || 0) + 10);
+    }
+
+    function getStageProgress(stage) {
+      if (stage.type === 'kana') {
+        const practiced = state.practicedKana || {};
+        const total = stage.chars.length;
+        const done = stage.chars.filter(c => practiced[c]).length;
+        return { done, total, completed: done >= Math.min(total, 5) };
+      }
+      const words = getStageWords(stage);
+      const total = words.length;
+      const done = words.filter(w => state.wordStatus[w.id] === 'mastered').length;
+      return { done, total, completed: total > 0 && done >= total };
+    }
+
+    function openCourseStage(stageId) {
+      const stage = COURSE_STAGES.find(s => s.id === stageId);
+      if (!stage) return;
+      if (stage.type === 'kana') {
+        kanaScript = stage.script;
+        kanaGroup = stage.group;
+        selectedKanaChar = stage.startChar;
+        const list = getWritableKanaList();
+        const foundIdx = list.findIndex(item => (kanaScript === 'hira' ? item[0] : item[1]) === stage.startChar);
+        kwIndex = foundIdx >= 0 ? foundIdx : 0;
+        kwStrokes = [];
+        kwStrokeStep = 0;
+        kwActiveProgress = 0;
+        kwTargetProgress = 0;
+        kwCompletedSnap = false;
+        switchTab('kana');
+        setKanaSubMode(stage.group === 'daku' ? 'chart' : 'write');
+        document.querySelectorAll('.kana-script-btn').forEach(b => {
+          const active = b.dataset.script === kanaScript;
+          b.className = active
+            ? 'kana-script-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#252836] shadow-xs'
+            : 'kana-script-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-[#6B7085] hover:text-[#252836]';
+        });
+        document.querySelectorAll('.kana-group-btn').forEach(b => {
+          const active = b.dataset.group === kanaGroup;
+          b.className = active
+            ? 'kana-group-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252836] text-white'
+            : 'kana-group-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-[#F3EFE9] text-[#6B7085] hover:text-[#252836]';
+        });
+        showToast(`${stage.title} 단계로 이동했어요`);
+        return;
+      }
+
+      const words = getStageWords(stage);
+      if (words.length === 0) return;
+      reviewDateKey = null;
+      state.todayTheme = stage.category;
+      state.todayWordIds = words.map(w => w.id);
+      const today = getTodayKey();
+      state.todayKey = today;
+      if (!state.history[today]) state.history[today] = { doneIds: [], completed: false };
+      state.history[today].wordIds = [...state.todayWordIds];
+      activeStageLabel = stage.title;
+      currentCardIndex = 0;
+      isFlipped = false;
+      saveState();
+      switchTab('study');
+      renderAll();
+      showToast(`${stage.title} (${words.length}단어) 시작!`);
+    }
+
+    function renderThemeChips() {
+      const currentTheme = state.todayTheme || 'all';
+      document.querySelectorAll('.theme-chip').forEach(btn => {
+        const active = btn.dataset.theme === currentTheme;
+        btn.className = active
+          ? 'theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border border-[#C84B31] bg-[#C84B31] text-white shadow-xs transition-all'
+          : 'theme-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#E8E4DC] bg-white text-[#4B5066] hover:border-[#C84B31] hover:text-[#C84B31] transition-all';
+      });
+      const stageEl = document.getElementById('active-theme-stage-label');
+      if (stageEl) stageEl.textContent = activeStageLabel || '';
+    }
+
+    function renderLearningPath() {
+      const container = document.getElementById('learning-path-list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      let doneCount = 0;
+      let firstIncompleteIdx = -1;
+      const progresses = COURSE_STAGES.map((st, idx) => {
+        const p = getStageProgress(st);
+        if (p.completed) doneCount++;
+        else if (firstIncompleteIdx === -1) firstIncompleteIdx = idx;
+        return p;
+      });
+
+      const doneEl = document.getElementById('path-done-count');
+      const totalEl = document.getElementById('path-total-count');
+      if (doneEl) doneEl.textContent = String(doneCount);
+      if (totalEl) totalEl.textContent = String(COURSE_STAGES.length);
+
+      // Gentle winding left-center-right offsets like Duolingo stepping stones
+      const shifts = ['translate-x-0', '-translate-x-10 sm:-translate-x-16', '-translate-x-4 sm:-translate-x-6', 'translate-x-10 sm:translate-x-16', 'translate-x-4 sm:translate-x-6', '-translate-x-8 sm:-translate-x-14'];
+
+      COURSE_STAGES.forEach((stage, idx) => {
+        if (pathFilter === 'kana' && stage.type !== 'kana') return;
+        if (pathFilter !== 'all' && pathFilter !== 'kana' && stage.category !== pathFilter) return;
+        const prog = progresses[idx];
+        const isCurrent = idx === firstIncompleteIdx;
+        const isKana = stage.type === 'kana';
+        const isRightInfo = idx % 2 === 0;
+        const shiftClass = shifts[idx % shifts.length];
+
+        // Connector dotted line between nodes
+        if (container.children.length > 0) {
+          const conn = document.createElement('div');
+          conn.className = `w-1.5 h-5 rounded-full mx-auto -my-3 ${progresses[idx - 1].completed ? 'bg-[#2E7D5B]/45' : 'bg-[#E2DCD0]'}`;
+          container.appendChild(conn);
+        }
+
+        const row = document.createElement('div');
+        if (isCurrent) row.id = 'path-current-node';
+        row.className = `relative z-10 flex items-center gap-3 sm:gap-4 ${isRightInfo ? 'justify-center' : 'flex-row-reverse justify-center'} ${shiftClass} transition-transform`;
+
+        // Tactile 3D stepping-stone button (completed = emerald, current = vermilion pulsing, kana = gold, theme = sky blue)
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `${stage.title} 이동`);
+        btn.addEventListener('click', () => openCourseStage(stage.id));
+
+        let circleColors = '';
+        if (prog.completed) {
+          circleColors = 'bg-[#2E7D5B] border-b-[5px] border-[#1F5A40] text-white';
+        } else if (isCurrent) {
+          circleColors = 'bg-[#C84B31] border-b-[5px] border-[#9E3620] text-white ring-4 ring-[#F5D2CC]';
+        } else if (isKana) {
+          circleColors = 'bg-[#F59E0B] border-b-[5px] border-[#B45309] text-white';
+        } else {
+          circleColors = 'bg-[#60A5FA] border-b-[5px] border-[#2563EB] text-white';
+        }
+
+        btn.className = `relative w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full flex items-center justify-center shrink-0 shadow-md active:translate-y-0.5 active:border-b-2 transition-all cursor-pointer ${circleColors}`;
+        btn.innerHTML = isKana
+          ? `<span class="jp-font text-2xl sm:text-3xl font-extrabold leading-none">${stage.icon}</span>`
+          : `<span class="text-2xl sm:text-3xl leading-none">${prog.completed ? '✓' : stage.icon}</span>`;
+
+        if (prog.completed) {
+          const star = document.createElement('span');
+          star.className = 'absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#FBBF24] border-2 border-white text-[10px] flex items-center justify-center shadow-xs';
+          star.textContent = '★';
+          btn.appendChild(star);
+        }
+
+        // Theme & stage info card right next to the stone
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.addEventListener('click', () => openCourseStage(stage.id));
+        const cardBorder = prog.completed
+          ? 'border-[#BBE0CE] bg-[#E6F4EE]/60'
+          : (isCurrent ? 'border-[#F5D2CC] bg-[#FFF5F3]' : (isKana ? 'border-[#FDE68A] bg-[#FFFBEB]' : 'border-[#DBEAFE] bg-[#EFF6FF]/70'));
+        const badgeCls = prog.completed
+          ? 'bg-[#2E7D5B] text-white'
+          : (isCurrent ? 'bg-[#C84B31] text-white' : (isKana ? 'bg-[#F59E0B] text-white' : 'bg-[#3B82F6] text-white'));
+
+        card.className = `text-left rounded-2xl border px-3 py-2 max-w-[190px] sm:max-w-[230px] shadow-xs hover:shadow-sm transition-all cursor-pointer ${cardBorder}`;
+        const progressLabel = prog.completed
+          ? (isKana ? '연습 완료 ✓' : `${prog.done}/${prog.total} ✓`)
+          : (prog.done > 0 ? `${prog.done}/${prog.total}` : (isKana ? '가나' : '시작'));
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-[#252836] leading-tight truncate">${stage.title}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${badgeCls}">${progressLabel}</span>
+          </div>
+          <p class="text-[10px] text-[#6B7085] mt-0.5 leading-snug">${stage.subtitle}</p>
+        `;
+
+        row.appendChild(btn);
+        row.appendChild(card);
+        container.appendChild(row);
+      });
+    }
+
     function switchTab(tab) {
       activeTab = tab;
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2916,6 +3235,8 @@
         if (activeQuizType === 'listen' && listenPool.length === 0) initListenQuiz();
         if (activeQuizType === 'match' && matchRounds.length === 0) initMatchGame();
         if (activeQuizType === 'build' && buildSet.length === 0) initBuildGame();
+      } else if (tab === 'path') {
+        renderLearningPath();
       } else if (tab === 'kana') {
         renderKanaGrid();
       } else if (tab === 'list') {
@@ -3111,6 +3432,39 @@
         });
       });
 
+      document.querySelectorAll('.theme-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const theme = btn.dataset.theme || 'all';
+          state.todayTheme = theme;
+          activeStageLabel = '';
+          reviewDateKey = null;
+          pickTodayWords(true);
+          renderAll();
+          if (typeof initQuiz === 'function' && activeTab === 'quiz') initQuiz();
+          const label = theme === 'all' ? '전체 테마' : (theme === '쇼핑' ? '편의점·쇼핑' : theme);
+          showToast(`${label} 쉬운 단어로 새로 구성했어요`);
+        });
+      });
+      document.querySelectorAll('.path-filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pathFilter = btn.dataset.pathFilter || 'all';
+          document.querySelectorAll('.path-filter-chip').forEach(b => {
+            const active = (b.dataset.pathFilter || 'all') === pathFilter;
+            b.className = active
+              ? 'path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[#252836] bg-[#252836] text-white'
+              : 'path-filter-chip shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-[#E8E4DC] bg-white text-[#4B5066]';
+          });
+          renderLearningPath();
+        });
+      });
+      const jumpCurBtn = document.getElementById('path-jump-current-btn');
+      if (jumpCurBtn) {
+        jumpCurBtn.addEventListener('click', () => {
+          const el = document.getElementById('path-current-node');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          else showToast('현재 필터에 진행 중인 단계가 없어요');
+        });
+      }
       const revSel = document.getElementById('review-date-select');
       if (revSel) {
         revSel.addEventListener('change', (e) => selectStudyDate(e.target.value || null));
